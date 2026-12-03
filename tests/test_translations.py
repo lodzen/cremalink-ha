@@ -167,10 +167,16 @@ class TestEnglishNamesAreUnchanged:
         sensors = _entity_section(EN)["sensor"]
         for label, _unit in STAT_LABELS.values():
             assert sensors[f"stat_{label}"]["name"] == label.replace("_", " ").title()
+        # Used-up levels are shown as what is left.
+        left = {
+            "descale_percentage": ("stat_descale_remaining", "Until descaling"),
+            "filter_percentage": ("stat_filter_remaining", "Water filter left"),
+        }
         for logical in CLOUD_COUNTER_CANDIDATES:
-            assert (
-                sensors[f"stat_{logical}"]["name"] == logical.replace("_", " ").title()
+            key, name = left.get(
+                logical, (f"stat_{logical}", logical.replace("_", " ").title())
             )
+            assert sensors[key]["name"] == name
 
     def test_bit_sensor_names_follow_the_library_labels(self):
         names = _entity_section(EN)["binary_sensor"]
@@ -188,6 +194,20 @@ class TestEnglishNamesAreUnchanged:
             expected = f"Brew {command.replace('_', ' ').title()}"
             assert buttons[f"cmd_{command}"]["name"] == expected
         assert buttons["cmd_stop"]["name"] == "Stop brewing"
+
+
+class TestStatusStates:
+    def test_every_status_of_every_packaged_map_is_translated(self):
+        statuses = set()
+        for path in Path(devices_pkg.__file__).parent.glob("*.json"):
+            profile = json.loads(path.read_text(encoding="utf-8")).get(
+                "monitor_profile", {}
+            )
+            statuses |= set(profile.get("enums", {}).get("status", {}).values())
+        assert statuses
+        for table in (STRINGS, EN, DE):
+            states = _entity_section(table)["sensor"]["cremalink_status_name"]["state"]
+            assert statuses <= set(states), sorted(statuses - set(states))
 
 
 class TestCommands:
@@ -221,3 +241,16 @@ class TestStatisticsStateClass:
         assert by_key["stat_water_hardness"].state_class is None
         assert by_key["stat_espresso"].state_class == "total_increasing"
         assert by_key["stat_descales"].state_class == "total_increasing"
+
+    async def test_maintenance_levels_are_percent_measurements(self, hass):
+        entities = (await _device_configurations(hass))[1]  # cloud counters
+        by_key = {e.translation_key: e for e in entities}
+        for key in (
+            "stat_grounds_container_percentage",
+            "stat_descale_remaining",
+            "stat_filter_remaining",
+        ):
+            assert by_key[key].state_class == "measurement"
+            assert by_key[key].native_unit_of_measurement == "%"
+        assert by_key["stat_aborted_beverages"].state_class == "total_increasing"
+        assert by_key["stat_aborted_beverages"].native_unit_of_measurement is None
