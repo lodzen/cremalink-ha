@@ -138,14 +138,15 @@
 
 <div class="viewcode-block" id="get_available_maps">
 <a class="viewcode-back" href="../../api/cremalink_ha.config_flow.html#cremalink_ha.config_flow.get_available_maps">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_available_maps</span><span class="p">(</span><span class="n">hass</span><span class="p">:</span> <span class="n">HomeAssistant</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_available_maps</span><span class="p">(</span><span class="n">hass</span><span class="p">:</span> <span class="n">HomeAssistant</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Retrieve available device maps, including custom ones.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        hass: The Home Assistant instance.</span>
 
 <span class="sd">    Returns:</span>
-<span class="sd">        A list of available device map identifiers.</span>
+<span class="sd">        Map identifiers mapped to a label for the picker, e.g.</span>
+<span class="sd">        ``"ECAM452 – Eletta Explore"`` when the map names its model.</span>
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="c1"># Get built-in maps from the library</span>
@@ -160,7 +161,12 @@
             <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".json"</span><span class="p">):</span>
                 <span class="n">maps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"custom:</span><span class="si">{</span><span class="n">f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">maps</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">maps</span></div>
+
+    <span class="n">labels</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">map_id</span> <span class="ow">in</span> <span class="n">maps</span><span class="p">:</span>
+        <span class="n">model_name</span> <span class="o">=</span> <span class="n">get_map_data</span><span class="p">(</span><span class="n">hass</span><span class="p">,</span> <span class="n">map_id</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"model_name"</span><span class="p">)</span>
+        <span class="n">labels</span><span class="p">[</span><span class="n">map_id</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">map_id</span><span class="si">}</span><span class="s2"> – </span><span class="si">{</span><span class="n">model_name</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">model_name</span> <span class="k">else</span> <span class="n">map_id</span>
+    <span class="k">return</span> <span class="n">labels</span></div>
 
 
 

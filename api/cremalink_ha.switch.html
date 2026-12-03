@@ -65,9 +65,11 @@
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.select.html">cremalink_ha.select module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.sensor.html">cremalink_ha.sensor module</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">cremalink_ha.switch module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.switch.BREW_PENDING_SECONDS"><code class="docutils literal notranslate"><span class="pre">BREW_PENDING_SECONDS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.switch.CremalinkBrewSwitch"><code class="docutils literal notranslate"><span class="pre">CremalinkBrewSwitch</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.switch.CremalinkPowerSwitch"><code class="docutils literal notranslate"><span class="pre">CremalinkPowerSwitch</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.switch.CremalinkSettingSwitch"><code class="docutils literal notranslate"><span class="pre">CremalinkSettingSwitch</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.switch.POWER_PENDING_SECONDS"><code class="docutils literal notranslate"><span class="pre">POWER_PENDING_SECONDS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.switch.SETTING_SWITCHES"><code class="docutils literal notranslate"><span class="pre">SETTING_SWITCHES</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.switch.async_setup_entry"><code class="docutils literal notranslate"><span class="pre">async_setup_entry()</span></code></a></li>
 </ul>
@@ -113,6 +115,19 @@
 switches backed by a session-gated <code class="docutils literal notranslate"><span class="pre">0x90</span></code> write that merges the flag
 into the shared user-config word (<code class="docutils literal notranslate"><span class="pre">Device.set_setting_bit</span></code>).</p></li>
 </ul>
+<dl class="py data">
+<dt class="sig sig-object py" id="cremalink_ha.switch.BREW_PENDING_SECONDS">
+<span class="sig-prename descclassname"><span class="pre">cremalink_ha.switch.</span></span><span class="sig-name descname"><span class="pre">BREW_PENDING_SECONDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">60</span></span><a class="headerlink" href="#cremalink_ha.switch.BREW_PENDING_SECONDS" title="Link to this definition"></a></dt>
+<dd><p>brew/stop confirms within a few
+monitor polls, so a much shorter window bounds a command that never
+took effect — after it the switch returns to the monitor’s truth.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Same grace for the brew switch</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="cremalink_ha.switch.CremalinkBrewSwitch">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cremalink_ha.switch.</span></span><span class="sig-name descname"><span class="pre">CremalinkBrewSwitch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cremalink_ha/switch.html#CremalinkBrewSwitch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cremalink_ha.switch.CremalinkBrewSwitch" title="Link to this definition"></a></dt>
@@ -176,11 +191,6 @@ and the session holds a loaded recipe (spec clarification Q3).</p>
 <dt class="sig sig-object py" id="cremalink_ha.switch.CremalinkPowerSwitch.is_on">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_on</span></span><a class="headerlink" href="#cremalink_ha.switch.CremalinkPowerSwitch.is_on" title="Link to this definition"></a></dt>
 <dd><p>Return true if the switch is on.</p>
-<p>A wakeup/standby transition takes a while on the machine (wake
-incl. rinse can run ~a minute): the monitor still reports
-<code class="docutils literal notranslate"><span class="pre">in_standby</span></code> right after the command lands, which flipped the
-switch straight back. The intended state is held until the
-monitor confirms it or the pending window expires.</p>
 </dd></dl>
 
 </dd></dl>
@@ -192,7 +202,9 @@ monitor confirms it or the pending window expires.</p>
 <p>A boolean flag inside the shared param-63 user-config word.</p>
 <p>Writes go through <code class="docutils literal notranslate"><span class="pre">Device.set_setting_bit</span></code>: the current word is read
 first and the flag merged in, so unrelated bits survive (protocol.md
-§14.8). State only ever reflects machine-confirmed values —
+§14.8). While a write waits for the machine’s confirmation (over the
+cloud up to ~45 s) the switch shows the requested value; a write the
+machine does not confirm restores the previous one.
 <code class="docutils literal notranslate"><span class="pre">RestoreEntity</span></code> keeps the last confirmed state visible across a
 restart when standby blocks the re-read; a successful fetch wins.</p>
 <dl class="py method">
@@ -228,9 +240,16 @@ restart when standby blocks the re-read; a successful fetch wins.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cremalink_ha.switch.CremalinkSettingSwitch.is_on">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_on</span></span><a class="headerlink" href="#cremalink_ha.switch.CremalinkSettingSwitch.is_on" title="Link to this definition"></a></dt>
-<dd><p>Last machine-confirmed bit state (None = unread yet).</p>
+<dd><p>Requested state during a write, else the machine-confirmed one.</p>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="cremalink_ha.switch.POWER_PENDING_SECONDS">
+<span class="sig-prename descclassname"><span class="pre">cremalink_ha.switch.</span></span><span class="sig-name descname"><span class="pre">POWER_PENDING_SECONDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">240</span></span><a class="headerlink" href="#cremalink_ha.switch.POWER_PENDING_SECONDS" title="Link to this definition"></a></dt>
+<dd><p>How long the switch shows the commanded state before trusting the
+monitor again (a wake-up was seen to report only after ~3 min).</p>
 </dd></dl>
 
 <dl class="py data">

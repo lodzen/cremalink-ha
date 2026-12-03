@@ -65,6 +65,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.const.STANDBY_STATUSES"><code class="docutils literal notranslate"><span class="pre">STANDBY_STATUSES</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.const.TRANSLATED_COMMANDS"><code class="docutils literal notranslate"><span class="pre">TRANSLATED_COMMANDS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.const.catalog_ready_signal"><code class="docutils literal notranslate"><span class="pre">catalog_ready_signal()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.const.device_info"><code class="docutils literal notranslate"><span class="pre">device_info()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.coordinator.html">cremalink_ha.coordinator module</a></li>
@@ -154,6 +155,15 @@ Commands of custom maps fall back to a generated English name.</p>
 <dt class="sig sig-object py" id="cremalink_ha.const.catalog_ready_signal">
 <span class="sig-prename descclassname"><span class="pre">cremalink_ha.const.</span></span><span class="sig-name descname"><span class="pre">catalog_ready_signal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entry_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../_modules/cremalink_ha/const.html#catalog_ready_signal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cremalink_ha.const.catalog_ready_signal" title="Link to this definition"></a></dt>
 <dd><p>Dispatcher signal: the cloud catalogue snapshot was seeded.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cremalink_ha.const.device_info">
+<span class="sig-prename descclassname"><span class="pre">cremalink_ha.const.</span></span><span class="sig-name descname"><span class="pre">device_info</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entry</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">homeassistant.helpers.entity.DeviceInfo</span></span></span><a class="reference internal" href="../_modules/cremalink_ha/const.html#device_info"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cremalink_ha.const.device_info" title="Link to this definition"></a></dt>
+<dd><p>Shared device registry info — model comes from the device map.</p>
+<p><code class="docutils literal notranslate"><span class="pre">model_name</span></code> is map data (<code class="docutils literal notranslate"><span class="pre">None</span></code> when the map does not name the
+model); the firmware version is set separately via the device
+registry once <code class="docutils literal notranslate"><span class="pre">firmware_info</span></code> resolves.</p>
 </dd></dl>
 
 </section>

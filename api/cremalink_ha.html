@@ -198,10 +198,12 @@ a stuck teardown must never block a reload/unload/removal indefinitely
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.const.html#cremalink_ha.const.STANDBY_STATUSES"><code class="docutils literal notranslate"><span class="pre">STANDBY_STATUSES</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.const.html#cremalink_ha.const.TRANSLATED_COMMANDS"><code class="docutils literal notranslate"><span class="pre">TRANSLATED_COMMANDS</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.const.html#cremalink_ha.const.catalog_ready_signal"><code class="docutils literal notranslate"><span class="pre">catalog_ready_signal()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cremalink_ha.const.html#cremalink_ha.const.device_info"><code class="docutils literal notranslate"><span class="pre">device_info()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="cremalink_ha.coordinator.html">cremalink_ha.coordinator module</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.coordinator.html#cremalink_ha.coordinator.CremalinkCoordinator"><code class="docutils literal notranslate"><span class="pre">CremalinkCoordinator</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.coordinator.html#cremalink_ha.coordinator.CremalinkCoordinator.async_shutdown"><code class="docutils literal notranslate"><span class="pre">CremalinkCoordinator.async_shutdown()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.coordinator.html#cremalink_ha.coordinator.CremalinkCoordinator.setting_bits"><code class="docutils literal notranslate"><span class="pre">CremalinkCoordinator.setting_bits</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.coordinator.html#cremalink_ha.coordinator.CremalinkCoordinator.settings"><code class="docutils literal notranslate"><span class="pre">CremalinkCoordinator.settings</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.coordinator.html#cremalink_ha.coordinator.CremalinkCoordinator.statistics_supported"><code class="docutils literal notranslate"><span class="pre">CremalinkCoordinator.statistics_supported</span></code></a></li>
@@ -236,6 +238,7 @@ a stuck teardown must never block a reload/unload/removal indefinitely
 </li>
 <li class="toctree-l1"><a class="reference internal" href="cremalink_ha.recipe_session.html">cremalink_ha.recipe_session module</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.LOAD_RETRY_INTERVAL"><code class="docutils literal notranslate"><span class="pre">LOAD_RETRY_INTERVAL</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.MAX_DEFAULT_RETRIES"><code class="docutils literal notranslate"><span class="pre">MAX_DEFAULT_RETRIES</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession"><code class="docutils literal notranslate"><span class="pre">RecipeSession</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.async_ensure_params"><code class="docutils literal notranslate"><span class="pre">RecipeSession.async_ensure_params()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.clear"><code class="docutils literal notranslate"><span class="pre">RecipeSession.clear()</span></code></a></li>
@@ -318,6 +321,7 @@ a stuck teardown must never block a reload/unload/removal indefinitely
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="cremalink_ha.switch.html">cremalink_ha.switch module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cremalink_ha.switch.html#cremalink_ha.switch.BREW_PENDING_SECONDS"><code class="docutils literal notranslate"><span class="pre">BREW_PENDING_SECONDS</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.switch.html#cremalink_ha.switch.CremalinkBrewSwitch"><code class="docutils literal notranslate"><span class="pre">CremalinkBrewSwitch</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.switch.html#cremalink_ha.switch.CremalinkBrewSwitch.async_turn_off"><code class="docutils literal notranslate"><span class="pre">CremalinkBrewSwitch.async_turn_off()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.switch.html#cremalink_ha.switch.CremalinkBrewSwitch.async_turn_on"><code class="docutils literal notranslate"><span class="pre">CremalinkBrewSwitch.async_turn_on()</span></code></a></li>
@@ -341,6 +345,7 @@ a stuck teardown must never block a reload/unload/removal indefinitely
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.switch.html#cremalink_ha.switch.CremalinkSettingSwitch.is_on"><code class="docutils literal notranslate"><span class="pre">CremalinkSettingSwitch.is_on</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="cremalink_ha.switch.html#cremalink_ha.switch.POWER_PENDING_SECONDS"><code class="docutils literal notranslate"><span class="pre">POWER_PENDING_SECONDS</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.switch.html#cremalink_ha.switch.SETTING_SWITCHES"><code class="docutils literal notranslate"><span class="pre">SETTING_SWITCHES</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.switch.html#cremalink_ha.switch.async_setup_entry"><code class="docutils literal notranslate"><span class="pre">async_setup_entry()</span></code></a></li>
 </ul>

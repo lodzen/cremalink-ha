@@ -85,8 +85,9 @@
 <span class="sd">cleared on recipe/profile change so nothing leaks across recipes).</span>
 
 <span class="sd">Machine I/O never happens here directly: ``async_ensure_params`` schedules</span>
-<span class="sd">the library's blocking ``recipe_params`` read on the executor exactly</span>
-<span class="sd">once per (recipe, profile) pair; entities watch ``loading``/``params``.</span>
+<span class="sd">the library's blocking ``recipe_params`` read on the executor once per</span>
+<span class="sd">(recipe, profile) pair (again after a backoff while only the ``default``</span>
+<span class="sd">fallback could be read); entities watch ``loading``/``params``.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
@@ -111,6 +112,11 @@
 <span class="c1">#: requests on every coordinator poll.</span>
 <span class="n">LOAD_RETRY_INTERVAL</span> <span class="o">=</span> <span class="mf">60.0</span>
 
+<span class="c1">#: How often a ``default`` fallback is re-read before giving up until the</span>
+<span class="c1">#: recipe or profile changes — a machine whose profile values can never be</span>
+<span class="c1">#: read must not be asked once a minute forever.</span>
+<span class="n">MAX_DEFAULT_RETRIES</span> <span class="o">=</span> <span class="mi">5</span>
+
 
 <div class="viewcode-block" id="RecipeSession">
 <a class="viewcode-back" href="../../api/cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession">[docs]</a>
@@ -126,6 +132,7 @@
     <span class="n">_profile_seen</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">_load_task</span><span class="p">:</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Task</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="n">_last_attempt</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">_default_reads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
 <div class="viewcode-block" id="RecipeSession.select">
 <a class="viewcode-back" href="../../api/cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.select">[docs]</a>
@@ -135,7 +142,8 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">selected_beverage</span> <span class="o">=</span> <span class="n">beverage_id</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">overrides</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_last_attempt</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># a new selection retries immediately</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_attempt</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># a new selection retries immediately</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_default_reads</span> <span class="o">=</span> <span class="mi">0</span></div>
 
 
 <div class="viewcode-block" id="RecipeSession.clear">
@@ -198,7 +206,15 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_profile_changed</span><span class="p">()</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">selected_beverage</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">overrides</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">selected_beverage</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">loading</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_default_reads</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">selected_beverage</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">loading</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="c1"># A fallback read (``source="default"``: the profile's values were</span>
+        <span class="c1"># not readable yet, e.g. right after a restart) is retried after</span>
+        <span class="c1"># the backoff; the fallback stays in place until real values land.</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">source</span> <span class="o">!=</span> <span class="s2">"default"</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_default_reads</span> <span class="o">&gt;</span> <span class="n">MAX_DEFAULT_RETRIES</span>
+        <span class="p">):</span>
             <span class="k">return</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">coordinator</span><span class="o">.</span><span class="n">data</span>
         <span class="n">status</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">"status_name"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
@@ -227,6 +243,9 @@
             <span class="c1"># A recipe switch mid-flight must not accept stale values.</span>
             <span class="k">if</span> <span class="n">beverage_id</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">selected_beverage</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="o">=</span> <span class="n">params</span>
+                <span class="k">if</span> <span class="n">params</span><span class="o">.</span><span class="n">source</span> <span class="o">==</span> <span class="s2">"default"</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_last_attempt</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_default_reads</span> <span class="o">+=</span> <span class="mi">1</span>
         <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="ne">RuntimeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
             <span class="n">_LOGGER</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"recipe params load failed for </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">beverage_id</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_last_attempt</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
