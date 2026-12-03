@@ -1,6 +1,10 @@
 """Sensor platform for the Cremalink integration."""
 
-from cremalink.ecam.statistics import CLOUD_COUNTER_CANDIDATES, STAT_LABELS
+from cremalink.ecam.statistics import (
+    CLOUD_COUNTER_CANDIDATES,
+    STAT_LABELS,
+    candidate_datapoint,
+)
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
@@ -95,7 +99,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
         # Counters with no candidate datapoint on this map produce no entity.
         map_names = set(getattr(device, "statistics_datapoints", None) or [])
         for logical, candidates in CLOUD_COUNTER_CANDIDATES.items():
-            if map_names and not any(c in map_names for c in candidates):
+            if map_names and not any(
+                candidate_datapoint(c) in map_names for c in candidates
+            ):
                 continue
             entities.append(CremalinkCloudCounterSensor(coordinator, entry, logical))
 

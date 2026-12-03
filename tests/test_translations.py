@@ -5,7 +5,11 @@ from pathlib import Path
 
 import cremalink.devices as devices_pkg
 from cremalink.ecam.monitor_bits import ALARM_BITS, SWITCH_BITS
-from cremalink.ecam.statistics import CLOUD_COUNTER_CANDIDATES, STAT_LABELS
+from cremalink.ecam.statistics import (
+    CLOUD_COUNTER_CANDIDATES,
+    STAT_LABELS,
+    candidate_datapoint,
+)
 from custom_components.cremalink_ha import binary_sensor as bs_mod
 from custom_components.cremalink_ha import button as button_mod
 from custom_components.cremalink_ha import select as select_mod
@@ -61,7 +65,9 @@ async def _device_configurations(hass):
     handling.
     """
     all_cloud_datapoints = [
-        name for names in CLOUD_COUNTER_CANDIDATES.values() for name in names
+        candidate_datapoint(name)
+        for names in CLOUD_COUNTER_CANDIDATES.values()
+        for name in names
     ]
     return [
         await _setup(hass, sensor_mod, entry_id="native_sensor"),
