@@ -226,6 +226,8 @@
       "alarm_spi_comm_problem": { "name": "SPI Comm Problem" }
     },
     "sensor": {
+      "cremalink_last_report": { "name": "Last report" },
+      "cremalink_statistics_updated": { "name": "Statistics updated" },
       "cremalink_progress_percent": { "name": "Progress" },
       "stat_descales": { "name": "Descales" },
       "stat_water_total": { "name": "Water Total" },
@@ -270,8 +272,8 @@
       "stat_descale_status": { "name": "Descale Status" },
       "stat_water_hardness": { "name": "Water Hardness" },
       "stat_grounds_container_percentage": { "name": "Grounds Container Percentage" },
-      "stat_descale_percentage": { "name": "Descale Percentage" },
-      "stat_filter_percentage": { "name": "Filter Percentage" },
+      "stat_descale_remaining": { "name": "Until descaling" },
+      "stat_filter_remaining": { "name": "Water filter left" },
       "stat_aborted_beverages": { "name": "Aborted Beverages" },
       "stat_iced_beverages": { "name": "Iced Beverages" },
       "stat_cold_brew_beverages": { "name": "Cold Brew Beverages" },
@@ -285,6 +287,7 @@
           "preparing_steam": "Preparing steam",
           "ready": "Ready",
           "rinsing": "Rinsing",
+          "rinsing_water_filter": "Rinsing water filter",
           "preparing_milk": "Preparing milk",
           "dispensing_hot_water": "Dispensing hot water",
           "cleaning_milk": "Cleaning milk circuit",
