@@ -78,7 +78,11 @@
   <h1>Source code for cremalink_ha.sensor</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Sensor platform for the Cremalink integration."""</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">cremalink.ecam.statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">CLOUD_COUNTER_CANDIDATES</span><span class="p">,</span> <span class="n">STAT_LABELS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cremalink.ecam.statistics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CLOUD_COUNTER_CANDIDATES</span><span class="p">,</span>
+    <span class="n">STAT_LABELS</span><span class="p">,</span>
+    <span class="n">candidate_datapoint</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.components.sensor</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">SensorDeviceClass</span><span class="p">,</span>
     <span class="n">SensorEntity</span><span class="p">,</span>
@@ -175,7 +179,9 @@
         <span class="c1"># Counters with no candidate datapoint on this map produce no entity.</span>
         <span class="n">map_names</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="s2">"statistics_datapoints"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])</span>
         <span class="k">for</span> <span class="n">logical</span><span class="p">,</span> <span class="n">candidates</span> <span class="ow">in</span> <span class="n">CLOUD_COUNTER_CANDIDATES</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="k">if</span> <span class="n">map_names</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">c</span> <span class="ow">in</span> <span class="n">map_names</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">map_names</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span>
+                <span class="n">candidate_datapoint</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="ow">in</span> <span class="n">map_names</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">candidates</span>
+            <span class="p">):</span>
                 <span class="k">continue</span>
             <span class="n">entities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">CremalinkCloudCounterSensor</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="n">logical</span><span class="p">))</span>
 
