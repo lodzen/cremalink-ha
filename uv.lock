@@ -713,7 +713,7 @@ wheels = [
 
 [[package]]
 name = "cremalink-ha"
-version = "0.3.0b1"
+version = "2.0.0.dev15"
 source = { virtual = "." }
 dependencies = [
     { name = "cremalink-lodzen" },
@@ -729,7 +729,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cremalink-lodzen", specifier = "==2.0.0.dev5" },
+    { name = "cremalink-lodzen", specifier = "==2.0.0.dev13" },
     { name = "homeassistant", specifier = ">=2026.2.3" },
 ]
 
@@ -742,7 +742,7 @@ docs = [
 
 [[package]]
 name = "cremalink-lodzen"
-version = "2.0.0.dev5"
+version = "2.0.0.dev13"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -751,9 +751,9 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/85/17/9d774a03b3e3807d65d4b302e4b29ed8f811334c81f760f2aef96564b15c/cremalink_lodzen-2.0.0.dev5.tar.gz", hash = "sha256:cee59d57c19c3825500eccc4f4208168eb1dc15f5a788ff4fdc7ba3e5749523a", size = 650330, upload-time = "2026-11-12T08:02:46.643Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/16/71/eae46962fefa701a73cec22a301164c8825305a7e5ae1d4e8c5e081edbc4/cremalink_lodzen-2.0.0.dev13.tar.gz", hash = "sha256:9c73e41af98cb8760d7fe3332c3f553975bcce6e9dab77b6de4dbb22826861d8", size = 709591, upload-time = "2026-12-05T19:11:47Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3f/0b/9495be18a9bfac3f333d70f7ebddf9491c8b01f73b00bf0dff38ffb99dd7/cremalink_lodzen-2.0.0.dev5-py3-none-any.whl", hash = "sha256:23767cf8ff18b0d59430b48b36d7dd87ed82a5e001fd5dc540dc245857d11a2b", size = 140968, upload-time = "2026-11-12T08:02:44.712Z" },
+    { url = "https://files.pythonhosted.org/packages/b6/fe/83856b37fe47d6dc8c7b4fd7cbdb8742cceb29cabf112ae34a3793bc6366/cremalink_lodzen-2.0.0.dev13-py3-none-any.whl", hash = "sha256:26a132c85216f53fc7845570c1243f89d047ed78bd1d157c62ccee644ffc9dfb", size = 171436, upload-time = "2026-12-05T19:11:46Z" },
 ]
 
 [[package]]
