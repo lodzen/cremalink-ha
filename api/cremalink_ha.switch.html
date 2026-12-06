@@ -62,6 +62,7 @@
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.diagnostics.html">cremalink_ha.diagnostics module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.number.html">cremalink_ha.number module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html">cremalink_ha.recipe_session module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.registry.html">cremalink_ha.registry module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.select.html">cremalink_ha.select module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.sensor.html">cremalink_ha.sensor module</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">cremalink_ha.switch module</a><ul>
@@ -70,7 +71,6 @@
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.switch.CremalinkPowerSwitch"><code class="docutils literal notranslate"><span class="pre">CremalinkPowerSwitch</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.switch.CremalinkSettingSwitch"><code class="docutils literal notranslate"><span class="pre">CremalinkSettingSwitch</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.switch.POWER_PENDING_SECONDS"><code class="docutils literal notranslate"><span class="pre">POWER_PENDING_SECONDS</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.switch.SETTING_SWITCHES"><code class="docutils literal notranslate"><span class="pre">SETTING_SWITCHES</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.switch.async_setup_entry"><code class="docutils literal notranslate"><span class="pre">async_setup_entry()</span></code></a></li>
 </ul>
 </li>
@@ -250,18 +250,6 @@ restart when standby blocks the re-read; a successful fetch wins.</p>
 <span class="sig-prename descclassname"><span class="pre">cremalink_ha.switch.</span></span><span class="sig-name descname"><span class="pre">POWER_PENDING_SECONDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">240</span></span><a class="headerlink" href="#cremalink_ha.switch.POWER_PENDING_SECONDS" title="Link to this definition"></a></dt>
 <dd><p>How long the switch shows the commanded state before trusting the
 monitor again (a wake-up was seen to report only after ~3 min).</p>
-</dd></dl>
-
-<dl class="py data">
-<dt class="sig sig-object py" id="cremalink_ha.switch.SETTING_SWITCHES">
-<span class="sig-prename descclassname"><span class="pre">cremalink_ha.switch.</span></span><span class="sig-name descname"><span class="pre">SETTING_SWITCHES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[('beep',</span> <span class="pre">'setting_beep',</span> <span class="pre">'mdi:vibrate'),</span> <span class="pre">('energy_saving',</span> <span class="pre">'setting_energy_saving',</span> <span class="pre">'mdi:leaf')]</span></span><a class="headerlink" href="#cremalink_ha.switch.SETTING_SWITCHES" title="Link to this definition"></a></dt>
-<dd><p>(setting key, translation-key suffix,
-icon). The suffix doubles as the unique-id tail.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Bit-setting switch definitions</p>
-</dd>
-</dl>
 </dd></dl>
 
 <dl class="py function">

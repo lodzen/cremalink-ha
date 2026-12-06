@@ -112,6 +112,8 @@
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.const.html#cremalink_ha.const.BUTTON_UNAVAILABLE_STATUSES"><code class="docutils literal notranslate"><span class="pre">BUTTON_UNAVAILABLE_STATUSES</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.const.html#cremalink_ha.const.NOT_BREWING_STATUSES"><code class="docutils literal notranslate"><span class="pre">NOT_BREWING_STATUSES</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.const.html#cremalink_ha.const.NOT_READY_STATUSES"><code class="docutils literal notranslate"><span class="pre">NOT_READY_STATUSES</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="cremalink_ha.const.html#cremalink_ha.const.SETTING_SELECTS"><code class="docutils literal notranslate"><span class="pre">SETTING_SELECTS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="cremalink_ha.const.html#cremalink_ha.const.SETTING_SWITCHES"><code class="docutils literal notranslate"><span class="pre">SETTING_SWITCHES</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.const.html#cremalink_ha.const.STANDBY_STATUSES"><code class="docutils literal notranslate"><span class="pre">STANDBY_STATUSES</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.const.html#cremalink_ha.const.TRANSLATED_COMMANDS"><code class="docutils literal notranslate"><span class="pre">TRANSLATED_COMMANDS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.const.html#cremalink_ha.const.catalog_ready_signal"><code class="docutils literal notranslate"><span class="pre">catalog_ready_signal()</span></code></a></li>
@@ -125,6 +127,7 @@
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.coordinator.html#cremalink_ha.coordinator.SETTINGS_INTERVAL"><code class="docutils literal notranslate"><span class="pre">SETTINGS_INTERVAL</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.coordinator.html#cremalink_ha.coordinator.STATISTICS_BREW_SETTLE_SECONDS"><code class="docutils literal notranslate"><span class="pre">STATISTICS_BREW_SETTLE_SECONDS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.coordinator.html#cremalink_ha.coordinator.STATISTICS_INTERVAL"><code class="docutils literal notranslate"><span class="pre">STATISTICS_INTERVAL</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="cremalink_ha.coordinator.html#cremalink_ha.coordinator.settings_hot_hints"><code class="docutils literal notranslate"><span class="pre">settings_hot_hints()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.diagnostics.html">cremalink_ha.diagnostics module</a><ul>
@@ -143,19 +146,25 @@
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession"><code class="docutils literal notranslate"><span class="pre">RecipeSession</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.registry.html">cremalink_ha.registry module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="cremalink_ha.registry.html#cremalink_ha.registry.migrate_unique_ids"><code class="docutils literal notranslate"><span class="pre">migrate_unique_ids()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="cremalink_ha.registry.html#cremalink_ha.registry.remove_entities"><code class="docutils literal notranslate"><span class="pre">remove_entities()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.select.html">cremalink_ha.select module</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.select.html#cremalink_ha.select.CremalinkBeanSelect"><code class="docutils literal notranslate"><span class="pre">CremalinkBeanSelect</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.select.html#cremalink_ha.select.CremalinkProfileSelect"><code class="docutils literal notranslate"><span class="pre">CremalinkProfileSelect</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.select.html#cremalink_ha.select.CremalinkRecipeSelect"><code class="docutils literal notranslate"><span class="pre">CremalinkRecipeSelect</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.select.html#cremalink_ha.select.CremalinkSettingSelect"><code class="docutils literal notranslate"><span class="pre">CremalinkSettingSelect</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="cremalink_ha.select.html#cremalink_ha.select.SETTING_SELECTS"><code class="docutils literal notranslate"><span class="pre">SETTING_SELECTS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.select.html#cremalink_ha.select.async_setup_entry"><code class="docutils literal notranslate"><span class="pre">async_setup_entry()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.sensor.html">cremalink_ha.sensor module</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkCloudCounterSensor"><code class="docutils literal notranslate"><span class="pre">CremalinkCloudCounterSensor</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkLastReportSensor"><code class="docutils literal notranslate"><span class="pre">CremalinkLastReportSensor</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkSensor"><code class="docutils literal notranslate"><span class="pre">CremalinkSensor</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkStatisticSensor"><code class="docutils literal notranslate"><span class="pre">CremalinkStatisticSensor</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkStatisticsUpdatedSensor"><code class="docutils literal notranslate"><span class="pre">CremalinkStatisticsUpdatedSensor</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.MONITOR_SENSORS"><code class="docutils literal notranslate"><span class="pre">MONITOR_SENSORS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.async_setup_entry"><code class="docutils literal notranslate"><span class="pre">async_setup_entry()</span></code></a></li>
 </ul>
@@ -166,7 +175,6 @@
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.switch.html#cremalink_ha.switch.CremalinkPowerSwitch"><code class="docutils literal notranslate"><span class="pre">CremalinkPowerSwitch</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.switch.html#cremalink_ha.switch.CremalinkSettingSwitch"><code class="docutils literal notranslate"><span class="pre">CremalinkSettingSwitch</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.switch.html#cremalink_ha.switch.POWER_PENDING_SECONDS"><code class="docutils literal notranslate"><span class="pre">POWER_PENDING_SECONDS</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="cremalink_ha.switch.html#cremalink_ha.switch.SETTING_SWITCHES"><code class="docutils literal notranslate"><span class="pre">SETTING_SWITCHES</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cremalink_ha.switch.html#cremalink_ha.switch.async_setup_entry"><code class="docutils literal notranslate"><span class="pre">async_setup_entry()</span></code></a></li>
 </ul>
 </li>

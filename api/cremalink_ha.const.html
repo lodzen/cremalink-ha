@@ -62,6 +62,8 @@
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.const.BUTTON_UNAVAILABLE_STATUSES"><code class="docutils literal notranslate"><span class="pre">BUTTON_UNAVAILABLE_STATUSES</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.const.NOT_BREWING_STATUSES"><code class="docutils literal notranslate"><span class="pre">NOT_BREWING_STATUSES</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.const.NOT_READY_STATUSES"><code class="docutils literal notranslate"><span class="pre">NOT_READY_STATUSES</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.const.SETTING_SELECTS"><code class="docutils literal notranslate"><span class="pre">SETTING_SELECTS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.const.SETTING_SWITCHES"><code class="docutils literal notranslate"><span class="pre">SETTING_SWITCHES</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.const.STANDBY_STATUSES"><code class="docutils literal notranslate"><span class="pre">STANDBY_STATUSES</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.const.TRANSLATED_COMMANDS"><code class="docutils literal notranslate"><span class="pre">TRANSLATED_COMMANDS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.const.catalog_ready_signal"><code class="docutils literal notranslate"><span class="pre">catalog_ready_signal()</span></code></a></li>
@@ -72,6 +74,7 @@
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.diagnostics.html">cremalink_ha.diagnostics module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.number.html">cremalink_ha.number module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html">cremalink_ha.recipe_session module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.registry.html">cremalink_ha.registry module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.select.html">cremalink_ha.select module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.sensor.html">cremalink_ha.sensor module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.switch.html">cremalink_ha.switch module</a></li>
@@ -135,6 +138,27 @@ the power-on/off rinse. Button availability must not follow it there.</p>
 <dt class="sig sig-object py" id="cremalink_ha.const.NOT_READY_STATUSES">
 <span class="sig-prename descclassname"><span class="pre">cremalink_ha.const.</span></span><span class="sig-name descname"><span class="pre">NOT_READY_STATUSES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'deep_sleep',</span> <span class="pre">'going_to_sleep',</span> <span class="pre">'in_standby',</span> <span class="pre">'sleeping',</span> <span class="pre">'waking_up'}</span></span><a class="headerlink" href="#cremalink_ha.const.NOT_READY_STATUSES" title="Link to this definition"></a></dt>
 <dd><p>Statuses in which the machine cannot start a drink (asleep or still waking).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="cremalink_ha.const.SETTING_SELECTS">
+<span class="sig-prename descclassname"><span class="pre">cremalink_ha.const.</span></span><span class="sig-name descname"><span class="pre">SETTING_SELECTS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[('auto_off',</span> <span class="pre">'setting_auto_off'),</span> <span class="pre">('water_hardness',</span> <span class="pre">'setting_water_hardness'),</span> <span class="pre">('temperature',</span> <span class="pre">'setting_temperature')]</span></span><a class="headerlink" href="#cremalink_ha.const.SETTING_SELECTS" title="Link to this definition"></a></dt>
+<dd><p>Machine settings Home Assistant exposes as entities. The coordinator polls
+only the datapoints behind these, so a setting the library adds changes
+nothing here until it is listed.
+Setting selects: (setting key, suffix). The suffix is the unique-id tail
+and the entity translation key (name and option labels).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="cremalink_ha.const.SETTING_SWITCHES">
+<span class="sig-prename descclassname"><span class="pre">cremalink_ha.const.</span></span><span class="sig-name descname"><span class="pre">SETTING_SWITCHES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[('beep',</span> <span class="pre">'setting_beep',</span> <span class="pre">'mdi:vibrate'),</span> <span class="pre">('energy_saving',</span> <span class="pre">'setting_energy_saving',</span> <span class="pre">'mdi:leaf')]</span></span><a class="headerlink" href="#cremalink_ha.const.SETTING_SWITCHES" title="Link to this definition"></a></dt>
+<dd><p>(setting key, suffix, icon).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Bit-setting switches</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py data">

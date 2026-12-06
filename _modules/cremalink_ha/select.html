@@ -78,12 +78,12 @@
   <h1>Source code for cremalink_ha.select</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Select platform for the Cremalink integration.</span>
 
-<span class="sd">Three selects per contracts/ha-entities.md:</span>
+<span class="sd">Selects per contracts/ha-entities.md (plus recipe and bean system):</span>
 
 <span class="sd">- Profile picker — occupied ``0xA4`` slots; selection sends a session-gated</span>
 <span class="sd">  ``0xA9``; state is the last acked slot only.</span>
-<span class="sd">- Auto-off + water hardness — session-gated ``0x90`` writes with ``0x95``</span>
-<span class="sd">  read-back; state is always a machine-confirmed option.</span>
+<span class="sd">- Auto-off, water hardness + coffee temperature — session-gated ``0x90``</span>
+<span class="sd">  writes with ``0x95`` read-back; state is always a machine-confirmed option.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
@@ -109,6 +109,7 @@
     <span class="n">CONF_CONNECTION_TYPE</span><span class="p">,</span>
     <span class="n">DOMAIN</span><span class="p">,</span>
     <span class="n">NOT_READY_STATUSES</span><span class="p">,</span>
+    <span class="n">SETTING_SELECTS</span><span class="p">,</span>
     <span class="n">STANDBY_STATUSES</span><span class="p">,</span>
     <span class="n">catalog_ready_signal</span><span class="p">,</span>
     <span class="n">device_info</span><span class="p">,</span>
@@ -116,13 +117,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.coordinator</span><span class="w"> </span><span class="kn">import</span> <span class="n">CremalinkCoordinator</span>
 
 <span class="n">_LOGGER</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
-
-<span class="c1">#: Setting select definitions: (setting key, suffix). The suffix is also the</span>
-<span class="c1">#: entity translation key (name and option labels).</span>
-<span class="n">SETTING_SELECTS</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="p">(</span><span class="s2">"auto_off"</span><span class="p">,</span> <span class="s2">"setting_auto_off"</span><span class="p">),</span>
-    <span class="p">(</span><span class="s2">"water_hardness"</span><span class="p">,</span> <span class="s2">"setting_water_hardness"</span><span class="p">),</span>
-<span class="p">]</span>
 
 
 <span class="c1">#: Custom-recipe slot ids (``0xE6``–``0xEB``) share one catalogue name.</span>
@@ -582,6 +576,9 @@
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="n">entry</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_key</span> <span class="o">=</span> <span class="n">key</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_setting</span> <span class="o">=</span> <span class="n">SETTING_OPTION_MAPS</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+        <span class="c1"># Only the levels this model offers (e.g. three coffee temperatures</span>
+        <span class="c1"># on the Eletta Explore, four on the Soul).</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_options</span> <span class="o">=</span> <span class="n">device</span><span class="o">.</span><span class="n">setting_options</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_attr_unique_id</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">entry_id</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">suffix</span><span class="si">}</span><span class="s2">"</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_attr_translation_key</span> <span class="o">=</span> <span class="n">suffix</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_attr_icon</span> <span class="o">=</span> <span class="s2">"mdi:cog"</span>
@@ -592,14 +589,14 @@
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_added_to_hass</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">await</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">async_added_to_hass</span><span class="p">()</span>
         <span class="n">last</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">async_get_last_state</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">last</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">last</span><span class="o">.</span><span class="n">state</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_setting</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">last</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">last</span><span class="o">.</span><span class="n">state</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_options</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_current_option</span> <span class="o">=</span> <span class="n">last</span><span class="o">.</span><span class="n">state</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_label_for</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">index</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_setting</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">index</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">index</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_handle_coordinator_update</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Track machine-side option values between own writes.</span>
@@ -609,10 +606,11 @@
 <span class="sd">        (protocol.md §14.11).</span>
 <span class="sd">        """</span>
         <span class="n">values</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">coordinator</span><span class="p">,</span> <span class="s2">"settings"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">values</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">option</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_label_for</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_key</span><span class="p">))</span>
-            <span class="k">if</span> <span class="n">option</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_current_option</span> <span class="o">=</span> <span class="n">option</span>
+        <span class="n">raw</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_key</span><span class="p">)</span> <span class="k">if</span> <span class="n">values</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">raw</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># A level this model does not offer has no label: show unknown</span>
+            <span class="c1"># rather than the previous option.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_current_option</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_label_for</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_handle_coordinator_update</span><span class="p">()</span>
 
 <div class="viewcode-block" id="CremalinkSettingSelect.async_refresh_state">
@@ -638,7 +636,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">options</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_setting</span><span class="o">.</span><span class="n">options</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_setting</span><span class="o">.</span><span class="n">options</span><span class="p">)]</span>
+        <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_options</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_options</span><span class="p">)]</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">current_option</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
@@ -648,7 +646,7 @@
 <a class="viewcode-back" href="../../api/cremalink_ha.select.html#cremalink_ha.select.CremalinkSettingSelect.async_select_option">[docs]</a>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_select_option</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">option</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
         <span class="n">index</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
-            <span class="p">(</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_setting</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="n">option</span><span class="p">),</span>
+            <span class="p">(</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_options</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="n">option</span><span class="p">),</span>
             <span class="kc">None</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">if</span> <span class="n">index</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>

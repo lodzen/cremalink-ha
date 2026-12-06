@@ -20,7 +20,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="cremalink_ha.sensor module" href="cremalink_ha.sensor.html" />
-    <link rel="prev" title="cremalink_ha.recipe_session module" href="cremalink_ha.recipe_session.html" /> 
+    <link rel="prev" title="cremalink_ha.registry module" href="cremalink_ha.registry.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -63,12 +63,12 @@
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.diagnostics.html">cremalink_ha.diagnostics module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.number.html">cremalink_ha.number module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html">cremalink_ha.recipe_session module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.registry.html">cremalink_ha.registry module</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">cremalink_ha.select module</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.select.CremalinkBeanSelect"><code class="docutils literal notranslate"><span class="pre">CremalinkBeanSelect</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.select.CremalinkProfileSelect"><code class="docutils literal notranslate"><span class="pre">CremalinkProfileSelect</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.select.CremalinkRecipeSelect"><code class="docutils literal notranslate"><span class="pre">CremalinkRecipeSelect</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.select.CremalinkSettingSelect"><code class="docutils literal notranslate"><span class="pre">CremalinkSettingSelect</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.select.SETTING_SELECTS"><code class="docutils literal notranslate"><span class="pre">SETTING_SELECTS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.select.async_setup_entry"><code class="docutils literal notranslate"><span class="pre">async_setup_entry()</span></code></a></li>
 </ul>
 </li>
@@ -109,12 +109,12 @@
   <section id="module-cremalink_ha.select">
 <span id="cremalink-ha-select-module"></span><h1>cremalink_ha.select module<a class="headerlink" href="#module-cremalink_ha.select" title="Link to this heading"></a></h1>
 <p>Select platform for the Cremalink integration.</p>
-<p>Three selects per contracts/ha-entities.md:</p>
+<p>Selects per contracts/ha-entities.md (plus recipe and bean system):</p>
 <ul class="simple">
 <li><p>Profile picker — occupied <code class="docutils literal notranslate"><span class="pre">0xA4</span></code> slots; selection sends a session-gated
 <code class="docutils literal notranslate"><span class="pre">0xA9</span></code>; state is the last acked slot only.</p></li>
-<li><p>Auto-off + water hardness — session-gated <code class="docutils literal notranslate"><span class="pre">0x90</span></code> writes with <code class="docutils literal notranslate"><span class="pre">0x95</span></code>
-read-back; state is always a machine-confirmed option.</p></li>
+<li><p>Auto-off, water hardness + coffee temperature — session-gated <code class="docutils literal notranslate"><span class="pre">0x90</span></code>
+writes with <code class="docutils literal notranslate"><span class="pre">0x95</span></code> read-back; state is always a machine-confirmed option.</p></li>
 </ul>
 <dl class="py class">
 <dt class="sig sig-object py" id="cremalink_ha.select.CremalinkBeanSelect">
@@ -351,18 +351,6 @@ machine-confirmed option survives a restart; the next successful
 
 </dd></dl>
 
-<dl class="py data">
-<dt class="sig sig-object py" id="cremalink_ha.select.SETTING_SELECTS">
-<span class="sig-prename descclassname"><span class="pre">cremalink_ha.select.</span></span><span class="sig-name descname"><span class="pre">SETTING_SELECTS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[('auto_off',</span> <span class="pre">'setting_auto_off'),</span> <span class="pre">('water_hardness',</span> <span class="pre">'setting_water_hardness')]</span></span><a class="headerlink" href="#cremalink_ha.select.SETTING_SELECTS" title="Link to this definition"></a></dt>
-<dd><p>(setting key, suffix). The suffix is also the
-entity translation key (name and option labels).</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Setting select definitions</p>
-</dd>
-</dl>
-</dd></dl>
-
 <dl class="py function">
 <dt class="sig sig-object py" id="cremalink_ha.select.async_setup_entry">
 <span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cremalink_ha.select.</span></span><span class="sig-name descname"><span class="pre">async_setup_entry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hass</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entry</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">async_add_entities</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cremalink_ha/select.html#async_setup_entry"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cremalink_ha.select.async_setup_entry" title="Link to this definition"></a></dt>
@@ -375,7 +363,7 @@ entity translation key (name and option labels).</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="cremalink_ha.recipe_session.html" class="btn btn-neutral float-left" title="cremalink_ha.recipe_session module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="cremalink_ha.registry.html" class="btn btn-neutral float-left" title="cremalink_ha.registry module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="cremalink_ha.sensor.html" class="btn btn-neutral float-right" title="cremalink_ha.sensor module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

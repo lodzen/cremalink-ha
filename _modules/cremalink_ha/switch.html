@@ -101,6 +101,7 @@
     <span class="n">DOMAIN</span><span class="p">,</span>
     <span class="n">NOT_BREWING_STATUSES</span><span class="p">,</span>
     <span class="n">NOT_READY_STATUSES</span><span class="p">,</span>
+    <span class="n">SETTING_SWITCHES</span><span class="p">,</span>
     <span class="n">STANDBY_STATUSES</span><span class="p">,</span>
     <span class="n">device_info</span><span class="p">,</span>
 <span class="p">)</span>
@@ -116,13 +117,6 @@
 <span class="n">BREW_PENDING_SECONDS</span> <span class="o">=</span> <span class="mi">60</span>
 
 <span class="n">_LOGGER</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
-
-<span class="c1">#: Bit-setting switch definitions: (setting key, translation-key suffix,</span>
-<span class="c1">#: icon). The suffix doubles as the unique-id tail.</span>
-<span class="n">SETTING_SWITCHES</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="p">(</span><span class="s2">"beep"</span><span class="p">,</span> <span class="s2">"setting_beep"</span><span class="p">,</span> <span class="s2">"mdi:vibrate"</span><span class="p">),</span>
-    <span class="p">(</span><span class="s2">"energy_saving"</span><span class="p">,</span> <span class="s2">"setting_energy_saving"</span><span class="p">,</span> <span class="s2">"mdi:leaf"</span><span class="p">),</span>
-<span class="p">]</span>
 
 
 <div class="viewcode-block" id="async_setup_entry">

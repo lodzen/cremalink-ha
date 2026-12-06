@@ -78,8 +78,12 @@
   <h1>Source code for cremalink_ha.sensor</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Sensor platform for the Cremalink integration."""</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC</span><span class="p">,</span> <span class="n">datetime</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">cremalink.ecam.statistics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">CLOUD_COUNTER_CANDIDATES</span><span class="p">,</span>
+    <span class="n">CLOUD_COUNTER_PERCENTAGES</span><span class="p">,</span>
+    <span class="n">CLOUD_COUNTER_USED_UP</span><span class="p">,</span>
     <span class="n">STAT_LABELS</span><span class="p">,</span>
     <span class="n">candidate_datapoint</span><span class="p">,</span>
 <span class="p">)</span>
@@ -88,7 +92,7 @@
     <span class="n">SensorEntity</span><span class="p">,</span>
     <span class="n">SensorStateClass</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.const</span><span class="w"> </span><span class="kn">import</span> <span class="n">PERCENTAGE</span><span class="p">,</span> <span class="n">UnitOfVolume</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.const</span><span class="w"> </span><span class="kn">import</span> <span class="n">PERCENTAGE</span><span class="p">,</span> <span class="n">EntityCategory</span><span class="p">,</span> <span class="n">UnitOfVolume</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.helpers.restore_state</span><span class="w"> </span><span class="kn">import</span> <span class="n">RestoreEntity</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.helpers.update_coordinator</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoordinatorEntity</span>
 
@@ -100,6 +104,7 @@
     <span class="n">device_info</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.coordinator</span><span class="w"> </span><span class="kn">import</span> <span class="n">CremalinkCoordinator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">migrate_unique_ids</span>
 
 <span class="c1">#: Monitor-value sensors: (key, icon, unit, enum_profile_key). Names come from</span>
 <span class="c1">#: the entity translations (``cremalink_&lt;key&gt;``); enum-keyed sensors also</span>
@@ -117,6 +122,27 @@
 
 <span class="c1">#: Cloud "counters" that are state readings, not lifetime counters.</span>
 <span class="n">_NON_COUNTER_LOGICAL</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"descale_status"</span><span class="p">,</span> <span class="s2">"water_hardness"</span><span class="p">}</span>
+
+<span class="c1">#: Maintenance levels the machine publishes as percentages.</span>
+<span class="n">_PERCENT_LOGICAL</span> <span class="o">=</span> <span class="n">CLOUD_COUNTER_PERCENTAGES</span>
+
+<span class="c1">#: Home Assistant presentation names for the levels the library classifies as</span>
+<span class="c1">#: counting "used" upward (``CLOUD_COUNTER_USED_UP``): logical counter -&gt; key</span>
+<span class="c1">#: of the entity showing 100 - value. The grounds container is a fill level and</span>
+<span class="c1">#: stays as it is.</span>
+<span class="n">_REMAINING_LOGICAL</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"descale_percentage"</span><span class="p">:</span> <span class="s2">"descale_remaining"</span><span class="p">,</span>
+    <span class="s2">"filter_percentage"</span><span class="p">:</span> <span class="s2">"filter_remaining"</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="n">_COUNTER_ICONS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"grounds_container_percentage"</span><span class="p">:</span> <span class="s2">"mdi:delete-variant"</span><span class="p">,</span>
+    <span class="s2">"descale_percentage"</span><span class="p">:</span> <span class="s2">"mdi:water-check"</span><span class="p">,</span>
+    <span class="s2">"filter_percentage"</span><span class="p">:</span> <span class="s2">"mdi:filter"</span><span class="p">,</span>
+    <span class="s2">"aborted_beverages"</span><span class="p">:</span> <span class="s2">"mdi:coffee-off"</span><span class="p">,</span>
+    <span class="s2">"iced_beverages"</span><span class="p">:</span> <span class="s2">"mdi:cube-outline"</span><span class="p">,</span>
+    <span class="s2">"cold_brew_beverages"</span><span class="p">:</span> <span class="s2">"mdi:snowflake"</span><span class="p">,</span>
+<span class="p">}</span>
 
 <span class="c1">#: A2-id → unique-id suffix overrides; everything else is stat_&lt;label&gt;.</span>
 <span class="n">_STAT_SUFFIX_OVERRIDES</span> <span class="o">=</span> <span class="p">{</span>
@@ -185,6 +211,21 @@
                 <span class="k">continue</span>
             <span class="n">entities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">CremalinkCloudCounterSensor</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="n">logical</span><span class="p">))</span>
 
+    <span class="c1"># Freshness of what the entities show (diagnostic).</span>
+    <span class="n">entities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">CremalinkLastReportSensor</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">statistics_source</span> <span class="o">==</span> <span class="s2">"cloud_counters"</span> <span class="ow">and</span> <span class="n">connection_type</span> <span class="o">==</span> <span class="n">CONNECTION_CLOUD</span><span class="p">:</span>
+        <span class="n">entities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">CremalinkStatisticsUpdatedSensor</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">))</span>
+
+    <span class="c1"># The used-up levels were shown as such before they became "left" sensors:</span>
+    <span class="c1"># keep their entity ids, names and areas.</span>
+    <span class="n">migrate_unique_ids</span><span class="p">(</span>
+        <span class="n">hass</span><span class="p">,</span>
+        <span class="s2">"sensor"</span><span class="p">,</span>
+        <span class="p">{</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">entry_id</span><span class="si">}</span><span class="s2">_stat_</span><span class="si">{</span><span class="n">logical</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">entry_id</span><span class="si">}</span><span class="s2">_stat_</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span>
+            <span class="k">for</span> <span class="n">logical</span><span class="p">,</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">_REMAINING_LOGICAL</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">},</span>
+    <span class="p">)</span>
     <span class="n">async_add_entities</span><span class="p">(</span><span class="n">entities</span><span class="p">)</span></div>
 
 
@@ -295,6 +336,82 @@
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_as_utc</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Epoch seconds or a datetime (naive = local time) as an aware datetime."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">UTC</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">datetime</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">value</span><span class="o">.</span><span class="n">astimezone</span><span class="p">(</span><span class="n">UTC</span><span class="p">)</span> <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">tzinfo</span> <span class="k">else</span> <span class="n">value</span><span class="o">.</span><span class="n">astimezone</span><span class="p">()</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_TimestampSensor</span><span class="p">(</span><span class="n">_CremalinkEntityBase</span><span class="p">,</span> <span class="n">SensorEntity</span><span class="p">,</span> <span class="n">RestoreEntity</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Diagnostic timestamp that survives restarts.</span>
+
+<span class="sd">    The last known time stays visible while the machine is in standby or</span>
+<span class="sd">    unreachable — that is exactly when "how old is this?" matters.</span>
+<span class="sd">    """</span>
+
+    <span class="n">_attr_device_class</span> <span class="o">=</span> <span class="n">SensorDeviceClass</span><span class="o">.</span><span class="n">TIMESTAMP</span>
+    <span class="n">_attr_entity_category</span> <span class="o">=</span> <span class="n">EntityCategory</span><span class="o">.</span><span class="n">DIAGNOSTIC</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_attr_translation_key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"cremalink_</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_attr_unique_id</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">entry_id</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_restored</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_added_to_hass</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">await</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">async_added_to_hass</span><span class="p">()</span>
+        <span class="n">last</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">async_get_last_state</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">last</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">last</span><span class="o">.</span><span class="n">state</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"unknown"</span><span class="p">,</span> <span class="s2">"unavailable"</span><span class="p">):</span>
+            <span class="k">return</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_restored</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="n">last</span><span class="o">.</span><span class="n">state</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+            <span class="k">return</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_current</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">native_value</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">_as_utc</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_current</span><span class="p">())</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_restored</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_restored</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">available</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_restored</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">available</span>
+
+
+<div class="viewcode-block" id="CremalinkLastReportSensor">
+<a class="viewcode-back" href="../../api/cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkLastReportSensor">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CremalinkLastReportSensor</span><span class="p">(</span><span class="n">_TimestampSensor</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""When the machine last reported its status."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="s2">"last_report"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_current</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">coordinator</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="s2">"received_at"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="CremalinkStatisticsUpdatedSensor">
+<a class="viewcode-back" href="../../api/cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkStatisticsUpdatedSensor">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CremalinkStatisticsUpdatedSensor</span><span class="p">(</span><span class="n">_TimestampSensor</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""When the cloud last received the machine's counters."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="s2">"statistics_updated"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_current</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">coordinator</span><span class="o">.</span><span class="n">statistics</span><span class="p">,</span> <span class="s2">"data_updated_at"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span></div>
+
+
+
 <span class="k">class</span><span class="w"> </span><span class="nc">_StatisticsSensorBase</span><span class="p">(</span><span class="n">_CremalinkEntityBase</span><span class="p">,</span> <span class="n">RestoreEntity</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Retention rule for lifetime statistics counters.</span>
 
@@ -372,14 +489,19 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="n">logical</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_logical</span> <span class="o">=</span> <span class="n">logical</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_attr_translation_key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"stat_</span><span class="si">{</span><span class="n">logical</span><span class="si">}</span><span class="s2">"</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_attr_state_class</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="kc">None</span>
-            <span class="k">if</span> <span class="n">logical</span> <span class="ow">in</span> <span class="n">_NON_COUNTER_LOGICAL</span>
-            <span class="k">else</span> <span class="n">SensorStateClass</span><span class="o">.</span><span class="n">TOTAL_INCREASING</span>
-        <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_attr_unique_id</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">entry_id</span><span class="si">}</span><span class="s2">_stat_</span><span class="si">{</span><span class="n">logical</span><span class="si">}</span><span class="s2">"</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_attr_icon</span> <span class="o">=</span> <span class="s2">"mdi:counter"</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">_REMAINING_LOGICAL</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">logical</span><span class="p">,</span> <span class="n">logical</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_attr_translation_key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"stat_</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">if</span> <span class="n">logical</span> <span class="ow">in</span> <span class="n">_PERCENT_LOGICAL</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_attr_state_class</span> <span class="o">=</span> <span class="n">SensorStateClass</span><span class="o">.</span><span class="n">MEASUREMENT</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_attr_native_unit_of_measurement</span> <span class="o">=</span> <span class="n">PERCENTAGE</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_attr_state_class</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="kc">None</span>
+                <span class="k">if</span> <span class="n">logical</span> <span class="ow">in</span> <span class="n">_NON_COUNTER_LOGICAL</span>
+                <span class="k">else</span> <span class="n">SensorStateClass</span><span class="o">.</span><span class="n">TOTAL_INCREASING</span>
+            <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_attr_unique_id</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">entry_id</span><span class="si">}</span><span class="s2">_stat_</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_attr_icon</span> <span class="o">=</span> <span class="n">_COUNTER_ICONS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">logical</span><span class="p">,</span> <span class="s2">"mdi:counter"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">native_value</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
@@ -387,6 +509,8 @@
         <span class="k">if</span> <span class="n">report</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_value</span>
         <span class="n">value</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">cloud_counters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_logical</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_logical</span> <span class="ow">in</span> <span class="n">CLOUD_COUNTER_USED_UP</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">100</span> <span class="o">-</span> <span class="n">value</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_last_value</span> <span class="o">=</span> <span class="n">value</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_value</span>

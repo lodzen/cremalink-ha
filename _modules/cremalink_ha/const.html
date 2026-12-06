@@ -189,6 +189,24 @@
 <span class="c1">#: ``going_to_sleep`` is deliberately absent — the transition into standby</span>
 <span class="c1">#: must not grey the buttons out, only reaching standby does.</span>
 <span class="n">BUTTON_UNAVAILABLE_STATUSES</span> <span class="o">=</span> <span class="p">(</span><span class="n">STANDBY_STATUSES</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"going_to_sleep"</span><span class="p">})</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"waking_up"</span><span class="p">}</span>
+
+
+<span class="c1">#: Machine settings Home Assistant exposes as entities. The coordinator polls</span>
+<span class="c1">#: only the datapoints behind these, so a setting the library adds changes</span>
+<span class="c1">#: nothing here until it is listed.</span>
+<span class="c1">#: Setting selects: (setting key, suffix). The suffix is the unique-id tail</span>
+<span class="c1">#: and the entity translation key (name and option labels).</span>
+<span class="n">SETTING_SELECTS</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"auto_off"</span><span class="p">,</span> <span class="s2">"setting_auto_off"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"water_hardness"</span><span class="p">,</span> <span class="s2">"setting_water_hardness"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"temperature"</span><span class="p">,</span> <span class="s2">"setting_temperature"</span><span class="p">),</span>
+<span class="p">]</span>
+
+<span class="c1">#: Bit-setting switches: (setting key, suffix, icon).</span>
+<span class="n">SETTING_SWITCHES</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"beep"</span><span class="p">,</span> <span class="s2">"setting_beep"</span><span class="p">,</span> <span class="s2">"mdi:vibrate"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"energy_saving"</span><span class="p">,</span> <span class="s2">"setting_energy_saving"</span><span class="p">,</span> <span class="s2">"mdi:leaf"</span><span class="p">),</span>
+<span class="p">]</span>
 </pre></div>
 
            </div>

@@ -66,11 +66,13 @@
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.coordinator.SETTINGS_INTERVAL"><code class="docutils literal notranslate"><span class="pre">SETTINGS_INTERVAL</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.coordinator.STATISTICS_BREW_SETTLE_SECONDS"><code class="docutils literal notranslate"><span class="pre">STATISTICS_BREW_SETTLE_SECONDS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.coordinator.STATISTICS_INTERVAL"><code class="docutils literal notranslate"><span class="pre">STATISTICS_INTERVAL</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.coordinator.settings_hot_hints"><code class="docutils literal notranslate"><span class="pre">settings_hot_hints()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.diagnostics.html">cremalink_ha.diagnostics module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.number.html">cremalink_ha.number module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html">cremalink_ha.recipe_session module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.registry.html">cremalink_ha.registry module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.select.html">cremalink_ha.select module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.sensor.html">cremalink_ha.sensor module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.switch.html">cremalink_ha.switch module</a></li>
@@ -176,6 +178,15 @@ see the pre-commit table.</p>
 <span class="sig-prename descclassname"><span class="pre">cremalink_ha.coordinator.</span></span><span class="sig-name descname"><span class="pre">STATISTICS_INTERVAL</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">datetime.timedelta(seconds=300)</span></span><a class="headerlink" href="#cremalink_ha.coordinator.STATISTICS_INTERVAL" title="Link to this definition"></a></dt>
 <dd><p>Slow-lane statistics fetch cadence (minutes-scale per spec R10 — the
 0xA2 paging session and cloud property snapshots do not need fast polls).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cremalink_ha.coordinator.settings_hot_hints">
+<span class="sig-prename descclassname"><span class="pre">cremalink_ha.coordinator.</span></span><span class="sig-name descname"><span class="pre">settings_hot_hints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">option_maps</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bit_maps</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cremalink_ha/coordinator.html#settings_hot_hints"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cremalink_ha.coordinator.settings_hot_hints" title="Link to this definition"></a></dt>
+<dd><p>Datapoint hints of the settings HA exposes (<code class="docutils literal notranslate"><span class="pre">SETTING_SELECTS</span></code> and
+<code class="docutils literal notranslate"><span class="pre">SETTING_SWITCHES</span></code>), not of every setting the library knows.</p>
+<p>The refresh requests only these, so interactive commands aren’t starved
+by extra GETs on the single-GET-per-poll drain (protocol.md §14.12).</p>
 </dd></dl>
 
 </section>
