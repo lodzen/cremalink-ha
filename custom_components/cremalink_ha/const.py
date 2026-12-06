@@ -105,3 +105,21 @@ TRANSLATED_COMMANDS = frozenset(
 #: ``going_to_sleep`` is deliberately absent — the transition into standby
 #: must not grey the buttons out, only reaching standby does.
 BUTTON_UNAVAILABLE_STATUSES = (STANDBY_STATUSES - {"going_to_sleep"}) | {"waking_up"}
+
+
+#: Machine settings Home Assistant exposes as entities. The coordinator polls
+#: only the datapoints behind these, so a setting the library adds changes
+#: nothing here until it is listed.
+#: Setting selects: (setting key, suffix). The suffix is the unique-id tail
+#: and the entity translation key (name and option labels).
+SETTING_SELECTS = [
+    ("auto_off", "setting_auto_off"),
+    ("water_hardness", "setting_water_hardness"),
+    ("temperature", "setting_temperature"),
+]
+
+#: Bit-setting switches: (setting key, suffix, icon).
+SETTING_SWITCHES = [
+    ("beep", "setting_beep", "mdi:vibrate"),
+    ("energy_saving", "setting_energy_saving", "mdi:leaf"),
+]

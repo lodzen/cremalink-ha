@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 from pytest_homeassistant.common import MockConfigEntry, MockEntityPlatform
 
+from cremalink.ecam.settings import SETTING_OPTION_MAPS
 from cremalink.ecam.statistics import interpret
 from cremalink.parsing.monitor.profile import MonitorProfile
 from custom_components.cremalink_ha.const import DOMAIN
@@ -35,6 +36,13 @@ def make_entry(**overrides) -> MockConfigEntry:
     )
 
 
+def _default_setting_options(key):
+    """Like ``Device.setting_options`` for a map without ``setting_levels``."""
+    setting = SETTING_OPTION_MAPS[key]
+    levels = setting.default_levels
+    return {i: v for i, v in setting.options.items() if levels is None or i < levels}
+
+
 def make_device(**overrides):
     """A duck-typed Device good enough for the entity layer."""
     device = SimpleNamespace(
@@ -63,6 +71,7 @@ def make_device(**overrides):
         select_profile=overrides.get("select_profile", lambda index: True),
         get_settings=overrides.get("get_settings", lambda **_: {}),
         set_setting=overrides.get("set_setting", lambda key, idx: True),
+        setting_options=overrides.get("setting_options", _default_setting_options),
         get_setting_bits=overrides.get("get_setting_bits", lambda *, refresh=True: {}),
         set_setting_bit=overrides.get("set_setting_bit", lambda key, on: True),
         do=overrides.get("do", lambda name: None),
