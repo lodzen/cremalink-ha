@@ -405,6 +405,10 @@ class CremalinkRecipeSelect(_BaseSelect, RestoreEntity):
         options: dict[str, int] = {}
         for bev in beverages:
             entry = self.device.brew_entry(bev.bev_id) or {}
+            # Mug sizes of another drink (a catalog fact from the library)
+            # stay out of the list; the base drink is there.
+            if self.device.is_mug_variant(bev.bev_id):
+                continue
             label = entry.get("name") or _beverage_label(bev)
             options.setdefault(label, bev.bev_id)
         self._options = options
