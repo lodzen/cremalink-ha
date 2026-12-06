@@ -38,16 +38,15 @@ for you.
 🚀 Installation
 ----------------
 
-Via **HACS** as a custom repository:
+Via the **Home Assistant Marketplace** or **HACS** as a custom repository:
 
-1. HACS → ⋯ → *Custom repositories* → add
-   ``https://github.com/lodzen/cremalink-ha`` (category: *Integration*)
-2. Install **Cremalink for Home-Assistant**
-3. Restart Home Assistant
-4. Settings → Devices & Services → *Add Integration* → **Cremalink**
+1. Add ``https://github.com/lodzen/cremalink-ha`` (category: *Integration*)
+2. Install **Cremalink**
+3. Settings → Devices & Services → *Add Integration* → **Cremalink**
 
-The config flow discovers machines on the LAN (or accepts your cloud
-credentials for cloud mode).
+A restart is not needed before the initial setup when installing through the
+Marketplace. The config flow discovers machines on the LAN (or accepts your
+cloud credentials for cloud mode).
 
 🛠 Development
 ---------------

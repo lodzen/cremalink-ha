@@ -1,8 +1,10 @@
-# <img src="icon.png" alt="Cremalink Logo" height="45" style="vertical-align: middle; margin-right: 10px;"> cremalink for Home Assistant
+# <img src="icon.png" alt="Cremalink Logo" height="45" style="vertical-align: middle; margin-right: 10px;"> Cremalink for Home Assistant
 
-**The official Home Assistant integration for monitoring and controlling IoT coffee machines via Cremalink.**
+**A Home Assistant integration for monitoring and controlling IoT coffee machines via Cremalink.**
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?category=integration&repository=cremalink-ha&owner=lodzen)
+<!-- ha-marketplace:exclude-start -->
+[![Open your Home Assistant instance and open this repository in the Marketplace or HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=lodzen&repository=cremalink-ha&category=integration)
+<!-- ha-marketplace:exclude-end -->
 [![License](https://img.shields.io/github/license/lodzen/cremalink-ha?style=for-the-badge&color=success)](LICENSE)
 [![Source Code](https://img.shields.io/badge/Source-GitHub-black?style=for-the-badge&logo=github)](https://github.com/lodzen/cremalink-ha)
 
@@ -21,14 +23,15 @@ This integration connects your Home Assistant instance to the **Cremalink** ecos
 > **cremalink-ha** acts solely as a bridge to Home Assistant. Device management (e.g., adding new machines) is handled exclusively via the main **[cremalink](https://github.com/lodzen/cremalink)** project. Please set up your devices there before using this integration.
 ---
 
+<!-- ha-marketplace:exclude-start -->
 ## 🚀 Installation
 
 ### 1. Install the Integration
 
-**Via HACS (Recommended):**
-1.  Click the "Open your Home Assistant instance" badge above, or manually add this repository to HACS as a custom repository.
-2.  Search for "Cremalink" and install.
-3.  Restart Home Assistant.
+**Via the Home Assistant Marketplace or HACS (recommended):**
+1.  Click the repository badge above — it opens the Marketplace on current Home Assistant versions and HACS on older ones — or manually add this repository as a custom repository.
+2.  Install **Cremalink**.
+3.  No restart is needed before the initial setup when installing through the Marketplace. Restart only when Home Assistant asks you to, for example after an update.
 
 **Manual Installation:**
 1.  Copy the `custom_components/cremalink_ha` folder to your `config/custom_components/` directory.
@@ -41,8 +44,11 @@ This integration connects your Home Assistant instance to the **Cremalink** ecos
 > [Upgrading from the add-on](#-upgrading-from-the-add-on) below.
 
 ---
+<!-- ha-marketplace:exclude-end -->
 
 ## ⚙️ Configuration
+
+[![Open your Home Assistant instance and start setting up Cremalink.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=cremalink_ha)
 
 1.  Navigate to **Settings** > **Devices & Services**.
 2.  Click **Add Integration**.
