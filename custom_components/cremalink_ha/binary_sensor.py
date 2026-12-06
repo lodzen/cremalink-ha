@@ -6,12 +6,12 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
 )
 from homeassistant.const import EntityCategory
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import CONF_CONNECTION_TYPE, DOMAIN, STANDBY_STATUSES, device_info
 from .coordinator import CremalinkCoordinator
+from .registry import remove_entities
 
 #: Monitor predicates: (key, icon, device class). Names come from the entity
 #: translations, keyed by ``key``.
@@ -92,21 +92,15 @@ async def async_setup_entry(hass, entry, async_add_entities):
         )
 
     async_add_entities(entities)
-    _remove_excluded_bit_entities(hass, entry, excluded)
-
-
-def _remove_excluded_bit_entities(hass, entry, excluded) -> None:
-    """Drop registry entries of bits the device map now excludes."""
-    if not excluded:
-        return
-    ent_reg = er.async_get(hass)
-    for source in ("switch", "alarm"):
-        for key in excluded:
-            entity_id = ent_reg.async_get_entity_id(
-                "binary_sensor", DOMAIN, f"{entry.entry_id}_{source}_{key}"
-            )
-            if entity_id is not None:
-                ent_reg.async_remove(entity_id)
+    remove_entities(
+        hass,
+        "binary_sensor",
+        [
+            f"{entry.entry_id}_{source}_{key}"
+            for source in ("switch", "alarm")
+            for key in excluded
+        ],
+    )
 
 
 class CremalinkBinarySensor(

@@ -119,6 +119,8 @@
       "alarm_spi_comm_problem": { "name": "SPI-Kommunikationsfehler" }
     },
     "sensor": {
+      "cremalink_last_report": { "name": "Letzte Meldung" },
+      "cremalink_statistics_updated": { "name": "Zählerstand von" },
       "cremalink_progress_percent": { "name": "Fortschritt" },
       "stat_descales": { "name": "Entkalkungen" },
       "stat_water_total": { "name": "Wasser gesamt" },
@@ -163,8 +165,8 @@
       "stat_descale_status": { "name": "Entkalkungsstatus" },
       "stat_water_hardness": { "name": "Wasserhärte" },
       "stat_grounds_container_percentage": { "name": "Kaffeesatzbehälter" },
-      "stat_descale_percentage": { "name": "Entkalkung" },
-      "stat_filter_percentage": { "name": "Filterverbrauch" },
+      "stat_descale_remaining": { "name": "Bis zum Entkalken" },
+      "stat_filter_remaining": { "name": "Wasserfilter übrig" },
       "stat_aborted_beverages": { "name": "Abgebrochene Getränke" },
       "stat_iced_beverages": { "name": "Eisgetränke" },
       "stat_cold_brew_beverages": { "name": "Cold-Brew-Getränke" },
@@ -178,6 +180,7 @@
           "preparing_steam": "Dampf wird erzeugt",
           "ready": "Bereit",
           "rinsing": "Spülvorgang",
+          "rinsing_water_filter": "Wasserfilter wird gespült",
           "preparing_milk": "Milch wird zubereitet",
           "dispensing_hot_water": "Heißwasser wird ausgegeben",
           "cleaning_milk": "Milchsystem wird gereinigt",
