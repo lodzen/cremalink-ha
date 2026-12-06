@@ -1,11 +1,11 @@
 """Select platform for the Cremalink integration.
 
-Three selects per contracts/ha-entities.md:
+Selects per contracts/ha-entities.md (plus recipe and bean system):
 
 - Profile picker — occupied ``0xA4`` slots; selection sends a session-gated
   ``0xA9``; state is the last acked slot only.
-- Auto-off + water hardness — session-gated ``0x90`` writes with ``0x95``
-  read-back; state is always a machine-confirmed option.
+- Auto-off, water hardness + coffee temperature — session-gated ``0x90``
+  writes with ``0x95`` read-back; state is always a machine-confirmed option.
 """
 
 import logging
@@ -31,6 +31,7 @@ from .const import (
     CONF_CONNECTION_TYPE,
     DOMAIN,
     NOT_READY_STATUSES,
+    SETTING_SELECTS,
     STANDBY_STATUSES,
     catalog_ready_signal,
     device_info,
@@ -38,13 +39,6 @@ from .const import (
 from .coordinator import CremalinkCoordinator
 
 _LOGGER = logging.getLogger(__name__)
-
-#: Setting select definitions: (setting key, suffix). The suffix is also the
-#: entity translation key (name and option labels).
-SETTING_SELECTS = [
-    ("auto_off", "setting_auto_off"),
-    ("water_hardness", "setting_water_hardness"),
-]
 
 
 #: Custom-recipe slot ids (``0xE6``–``0xEB``) share one catalogue name.
@@ -475,6 +469,9 @@ class CremalinkSettingSelect(_BaseSelect, RestoreEntity):
         super().__init__(coordinator, device, entry)
         self._key = key
         self._setting = SETTING_OPTION_MAPS[key]
+        # Only the levels this model offers (e.g. three coffee temperatures
+        # on the Eletta Explore, four on the Soul).
+        self._options = device.setting_options(key)
         self._attr_unique_id = f"{entry.entry_id}_{suffix}"
         self._attr_translation_key = suffix
         self._attr_icon = "mdi:cog"
@@ -483,13 +480,13 @@ class CremalinkSettingSelect(_BaseSelect, RestoreEntity):
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
         last = await self.async_get_last_state()
-        if last is not None and last.state in self._setting.options.values():
+        if last is not None and last.state in self._options.values():
             self._current_option = last.state
 
     def _label_for(self, index):
         if index is None:
             return None
-        return self._setting.options.get(index)
+        return self._options.get(index)
 
     def _handle_coordinator_update(self):
         """Track machine-side option values between own writes.
@@ -499,10 +496,11 @@ class CremalinkSettingSelect(_BaseSelect, RestoreEntity):
         (protocol.md §14.11).
         """
         values = getattr(self.coordinator, "settings", None)
-        if values is not None:
-            option = self._label_for(values.get(self._key))
-            if option is not None:
-                self._current_option = option
+        raw = values.get(self._key) if values is not None else None
+        if raw is not None:
+            # A level this model does not offer has no label: show unknown
+            # rather than the previous option.
+            self._current_option = self._label_for(raw)
         super()._handle_coordinator_update()
 
     async def async_refresh_state(self):
@@ -525,7 +523,7 @@ class CremalinkSettingSelect(_BaseSelect, RestoreEntity):
 
     @property
     def options(self):
-        return [self._setting.options[i] for i in sorted(self._setting.options)]
+        return [self._options[i] for i in sorted(self._options)]
 
     @property
     def current_option(self):
@@ -533,7 +531,7 @@ class CremalinkSettingSelect(_BaseSelect, RestoreEntity):
 
     async def async_select_option(self, option: str):
         index = next(
-            (i for i, label in self._setting.options.items() if label == option),
+            (i for i, label in self._options.items() if label == option),
             None,
         )
         if index is None:
