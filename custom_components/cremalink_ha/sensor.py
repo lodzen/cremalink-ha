@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from cremalink.ecam.statistics import (
     CLOUD_COUNTER_CANDIDATES,
     CLOUD_COUNTER_PERCENTAGES,
+    CLOUD_COUNTER_USED_UP,
     STAT_LABELS,
     candidate_datapoint,
 )
@@ -47,9 +48,10 @@ _NON_COUNTER_LOGICAL = {"descale_status", "water_hardness"}
 #: Maintenance levels the machine publishes as percentages.
 _PERCENT_LOGICAL = CLOUD_COUNTER_PERCENTAGES
 
-#: Levels the machine counts up as "used" (100 % = due), shown as what is left:
-#: logical counter -> key of the entity showing 100 - value. The grounds container
-#: is a fill level and stays as it is.
+#: Home Assistant presentation names for the levels the library classifies as
+#: counting "used" upward (``CLOUD_COUNTER_USED_UP``): logical counter -> key
+#: of the entity showing 100 - value. The grounds container is a fill level and
+#: stays as it is.
 _REMAINING_LOGICAL = {
     "descale_percentage": "descale_remaining",
     "filter_percentage": "filter_remaining",
@@ -409,7 +411,7 @@ class CremalinkCloudCounterSensor(_StatisticsSensorBase, SensorEntity):
         if report is None:
             return self._last_value
         value = report.cloud_counters.get(self._logical)
-        if value is not None and self._logical in _REMAINING_LOGICAL:
+        if value is not None and self._logical in CLOUD_COUNTER_USED_UP:
             value = max(0, min(100, 100 - value))
         if value is not None:
             self._last_value = value

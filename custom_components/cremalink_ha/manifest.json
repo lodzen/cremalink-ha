@@ -10,7 +10,7 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/lodzen/cremalink-ha/issues",
   "requirements": [
-    "cremalink-lodzen==2.0.0.dev13"
+    "cremalink-lodzen==2.0.0.dev14"
   ],
   "version": "2.0.0.dev15"
 }

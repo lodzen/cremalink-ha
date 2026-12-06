@@ -4,6 +4,7 @@ import time
 
 from cremalink.ecam.statistics import (
     CLOUD_COUNTER_CANDIDATES,
+    CLOUD_COUNTER_USED_UP,
     StatisticsReport,
     interpret,
     resolve_cloud_breakdowns,
@@ -328,6 +329,9 @@ class TestLevelsLeft:
         for entity in by_id.values():
             entity.coordinator.statistics = report
         return by_id
+
+    def test_every_used_up_counter_has_a_left_entity_key(self):
+        assert CLOUD_COUNTER_USED_UP <= sensor_mod._REMAINING_LOGICAL.keys()
 
     async def test_left_values(self, hass):
         by_id = await self._levels(hass)
