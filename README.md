@@ -188,6 +188,17 @@ Contributions are welcome! If you have a machine profile not yet supported, plea
 
 ---
 
+## ☕ Credits
+
+This integration builds on the community reverse-engineering work documented in the [cremalink library](https://github.com/lodzen/cremalink#-credits).
+
+### Contributors
+* **[KindOfNerdy](https://github.com/KindOfNerdy)** – Eletta Explore (ECAM452) cloud support and Home Assistant reliability fixes: cloud entities, the device-map picker, settings feedback, coordinator shutdown and recipe-loading fixes
+
+*Is a contributor missing or do you have suggestions for improvement? Feel free to open a PR or an issue!*
+
+---
+
 ## 💫 Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=lodzen/cremalink-ha&type=date&logscale&legend=top-left)](https://www.star-history.com/#lodzen/cremalink-ha&type=date&logscale&legend=top-left)
