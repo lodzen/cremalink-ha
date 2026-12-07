@@ -192,6 +192,7 @@ class TestCurrentProfileRefresh:
             hass, make_entry(), device, sensor_mod, monitor
         )
         await coordinator._async_update_data()
+        await _finish_slow_lanes(coordinator)
         assert calls == [1]
 
     async def test_first_update_lands_monitor_before_slow_lanes(self, hass):
