@@ -209,6 +209,99 @@ class TestCloudCounters:
         assert sensor.native_value is None
 
 
+#: Maintenance datapoints of a PrimaDonna Soul map (ECAM610 subset).
+SOUL_MAINTENANCE_DPS = [
+    "d510_ground_cnt_percentage",
+    "d511_ground_cnt_pod_space",
+    "d512_percentage_to_deca",
+    "d513_percentage_usage_fltr",
+    "d551_cnt_coffee_fondi",
+    "d555_water_filter_qty",
+    "d556_water_hardness",
+    "d825_descale_status",
+]
+
+
+class TestLanDatapointCounters:
+    """Datapoint-only counters on local entries with native maps — the
+    maintenance levels have no 0xA2 twin and resolve over LAN GETs."""
+
+    async def test_local_entry_creates_maintenance_sensors(self, hass):
+        """Trimmed set 2026-12-07: the display-verified levels plus the
+        descale flag — the d551/d555/d556 logicals are not created on LAN
+        (unverified semantics + per-name queue cost, protocol.md §14.14)."""
+        _, entities = await _setup(hass, statistics_datapoints=SOUL_MAINTENANCE_DPS)
+        by_uid = {e.unique_id: e for e in entities}
+        assert "entry1_stat_grounds_container_percentage" in by_uid
+        assert "entry1_stat_descale_remaining" in by_uid
+        assert "entry1_stat_filter_remaining" in by_uid
+        assert "entry1_stat_descale_status" in by_uid
+        assert "entry1_stat_grounds_counter" not in by_uid
+        assert "entry1_stat_water_filter_quantity" not in by_uid
+        assert "entry1_stat_water_hardness" not in by_uid
+
+    async def test_no_maintenance_sensors_without_backing_datapoints(self, hass):
+        _, entities = await _setup(hass)
+        assert not [
+            e for e in entities if isinstance(e, sensor_mod.CremalinkCloudCounterSensor)
+        ]
+
+    async def test_percentage_sensors_are_measurements(self, hass):
+        _, entities = await _setup(hass, statistics_datapoints=SOUL_MAINTENANCE_DPS)
+        by_uid = {e.unique_id: e for e in entities}
+        for uid in (
+            "entry1_stat_grounds_container_percentage",
+            "entry1_stat_descale_remaining",
+            "entry1_stat_filter_remaining",
+        ):
+            sensor = by_uid[uid]
+            assert sensor.state_class == "measurement"
+            assert sensor.native_unit_of_measurement == "%"
+
+    async def test_counter_values_with_remaining_transform(self, hass):
+        """Awake-Soul capture values 2026-12-07: used-up levels show as
+        "remaining" (100 - value), the grounds fill level stays direct."""
+        coordinator, entities = await _setup(
+            hass, statistics_datapoints=SOUL_MAINTENANCE_DPS
+        )
+        report = StatisticsReport(source="native", complete=True)
+        report.cloud_counters = {
+            "grounds_container_percentage": 53,
+            "descale_percentage": 33,
+            "filter_percentage": 0,
+            "descale_status": 0,
+        }
+        coordinator.statistics = report
+        by_uid = {e.unique_id: e for e in entities}
+        assert by_uid["entry1_stat_grounds_container_percentage"].native_value == 53
+        assert by_uid["entry1_stat_descale_remaining"].native_value == 67
+        assert by_uid["entry1_stat_filter_remaining"].native_value == 100
+        assert by_uid["entry1_stat_descale_status"].native_value == 0
+
+    async def test_standby_keeps_last_awake_reading(self, hass):
+        """User requirement: in standby the last known value shows, never
+        unavailable — the coordinator stops refreshing while asleep, and
+        even an outage after a report must not flap the counter."""
+        coordinator, entities = await _setup(
+            hass, statistics_datapoints=SOUL_MAINTENANCE_DPS
+        )
+        report = StatisticsReport(source="native", complete=True)
+        report.cloud_counters = {
+            "grounds_container_percentage": 53,
+            "descale_percentage": 33,
+        }
+        coordinator.statistics = report
+        by_uid = {e.unique_id: e for e in entities}
+        sensor = by_uid["entry1_stat_grounds_container_percentage"]
+        assert sensor.native_value == 53
+        # Standby/outage: monitor data gone, failures past the threshold —
+        # the counter keeps its last awake reading and stays available.
+        coordinator.data = None
+        coordinator.consecutive_failures = coordinator.failure_threshold
+        assert sensor.available is True
+        assert sensor.native_value == 53
+
+
 async def _settle(hass, coordinator):
     """Wait for the slow-lane background round started by the last update.
 

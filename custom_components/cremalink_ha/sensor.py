@@ -8,6 +8,7 @@ from cremalink.ecam.statistics import (
     CLOUD_COUNTER_USED_UP,
     STAT_LABELS,
     candidate_datapoint,
+    datapoint_counter_backings,
 )
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -121,6 +122,19 @@ async def async_setup_entry(hass, entry, async_add_entities):
             entities.append(
                 CremalinkStatisticSensor(coordinator, entry, a2_id, label, unit)
             )
+        # Maintenance counters with no 0xA2 twin (the fill/usage levels)
+        # resolve over LAN property GETs — the library fills exactly the
+        # logicals datapoint_counter_backings maps, so entity creation
+        # follows the same rule and the two never disagree. Live-verified
+        # on an awake Soul 2026-12-07 (cloud-properties.md "Maintenance
+        # percentages"); standby fetches are skipped by the coordinator,
+        # so the retention in _StatisticsSensorBase keeps the last awake
+        # reading visible instead of the MCU's template zeros.
+        backings = datapoint_counter_backings(
+            getattr(device, "statistics_datapoints", None) or []
+        )
+        for logical in backings:
+            entities.append(CremalinkCloudCounterSensor(coordinator, entry, logical))
     elif statistics_source == "cloud_counters" and connection_type == CONNECTION_CLOUD:
         # Counters with no candidate datapoint on this map produce no entity.
         map_names = set(getattr(device, "statistics_datapoints", None) or [])
@@ -386,7 +400,12 @@ class CremalinkStatisticSensor(_StatisticsSensorBase, SensorEntity):
 
 
 class CremalinkCloudCounterSensor(_StatisticsSensorBase, SensorEntity):
-    """Cloud-counter statistics sensor backed by the Ayla datapoint cache."""
+    """Datapoint-counter statistics sensor.
+
+    Backed by the Ayla datapoint cache on cloud entries, or by LAN
+    property GETs for the datapoint-only counters (no ``0xA2`` twin) on
+    local entries with native maps.
+    """
 
     def __init__(self, coordinator, entry, logical):
         super().__init__(coordinator, entry)

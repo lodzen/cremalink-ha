@@ -21,7 +21,12 @@ SCAN_INTERVAL_SLOW = timedelta(seconds=30)
 
 #: Slow-lane statistics fetch cadence (minutes-scale per spec R10 — the
 #: 0xA2 paging session and cloud property snapshots do not need fast polls).
-STATISTICS_INTERVAL = timedelta(minutes=5)
+#: Stretched to 15 min (2026-12-07): every fetch occupies the machine's
+#: one-command-per-poll queue for tens of seconds (protocol.md §14.14),
+#: the maintenance counters only move at brews/maintenance anyway, and
+#: the brew-settle trigger still refreshes right after a cycle ends —
+#: the interval is only the baseline cadence, not the freshness bound.
+STATISTICS_INTERVAL = timedelta(minutes=15)
 
 #: Delay between a status transition into ``ready`` (a brew/hot-water/
 #: cleaning cycle just ended) and a statistics refresh — the machine
