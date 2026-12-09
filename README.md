@@ -104,6 +104,8 @@ integration exposes:
   Adapt drinks (e.g. *Espresso Soul*), which brew with the bean
   currently selected on the machine — then press *Brew*. The previous
   per-drink buttons are gone: brewing now flows through the select.
+  Mug sizes of another drink (e.g. the ECAM452 to-go variants) are
+  left out of the list.
   - **Parameter sliders** (number entities): for the selected recipe,
     the user-adjustable parameters (coffee amount, milk, taste,
     temperature…) appear with the machine's own min/default/max bounds,
