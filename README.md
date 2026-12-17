@@ -104,8 +104,12 @@ integration exposes:
   Adapt drinks (e.g. *Espresso Soul*), which brew with the bean
   currently selected on the machine — then press *Brew*. The previous
   per-drink buttons are gone: brewing now flows through the select.
-  Mug sizes of another drink (e.g. the ECAM452 to-go variants) are
-  left out of the list.
+  Mug sizes of another drink (e.g. the ECAM452 to-go variants) appear
+  only when the machine publishes a recipe for them; until the cloud
+  catalogue has loaded, or on machines without those recipes, they stay
+  out of the list. The select's `option_beverages` attribute maps each
+  option to its beverage id, `mug_variant_options` lists the mug sizes
+  among them (for cards that group drinks).
   - **Parameter sliders** (number entities): for the selected recipe,
     the user-adjustable parameters (coffee amount, milk, taste,
     temperature…) appear with the machine's own min/default/max bounds,

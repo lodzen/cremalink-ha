@@ -84,6 +84,7 @@ def make_device(**overrides):
         ),
         brew_entry=overrides.get("brew_entry", lambda bid: None),
         is_mug_variant=overrides.get("is_mug_variant", lambda bid: False),
+        has_recipe=overrides.get("has_recipe", lambda bid: None),
         recipe_params=overrides.get("recipe_params", lambda bid, **_: None),
         brew=overrides.get("brew", lambda *a, **kw: None),
         catalog_datapoints=overrides.get("catalog_datapoints", []),
