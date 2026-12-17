@@ -7,6 +7,8 @@ import cremalink.devices as devices_pkg
 import pytest
 from cremalink.domain.device import Device, RecipeParams
 from custom_components.cremalink_ha import select as select_mod
+from custom_components.cremalink_ha.const import catalog_ready_signal
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from tests.helpers import (
     FakeMonitorData,
@@ -48,15 +50,58 @@ class TestRecipeSelect:
         assert recipe.options == ["Espresso", "Espresso Soul"]
         assert recipe.current_option is None
 
-    async def test_mug_variants_are_not_offered(self, hass):
+    @pytest.mark.parametrize("published", [None, False])
+    async def test_mug_variants_without_recipe_are_not_offered(self, hass, published):
         names = {0x01: "Espresso", 0x50: "Mug Americano", 0x16: "Tea"}
         _, entities = await _setup(
             hass,
             beverage_catalog=lambda **_: _catalog(*names),
             brew_entry=lambda bid: {"name": names[bid]},
             is_mug_variant=lambda bid: bid == 0x50,
+            has_recipe=lambda bid: published,
         )
-        assert _recipe_select(entities).options == ["Espresso", "Tea"]
+        recipe = _recipe_select(entities)
+        assert recipe.options == ["Espresso", "Tea"]
+        assert recipe.extra_state_attributes["mug_variant_options"] == []
+
+    async def test_mug_variant_with_recipe_is_offered(self, hass):
+        names = {0x01: "Espresso", 0x50: "Mug Americano", 0x51: "Mug Cappuccino"}
+        _, entities = await _setup(
+            hass,
+            beverage_catalog=lambda **_: _catalog(*names),
+            brew_entry=lambda bid: {"name": names[bid]},
+            is_mug_variant=lambda bid: bid in (0x50, 0x51),
+            has_recipe=lambda bid: bid == 0x50,
+        )
+        recipe = _recipe_select(entities)
+        assert recipe.options == ["Espresso", "Mug Americano"]
+        attrs = recipe.extra_state_attributes
+        assert attrs["option_beverages"] == {"Espresso": 0x01, "Mug Americano": 0x50}
+        assert attrs["mug_variant_options"] == ["Mug Americano"]
+
+    async def test_mug_variant_appears_once_the_catalogue_is_seeded(self, hass):
+        names = {0x01: "Espresso", 0x50: "Mug Americano"}
+        published = {}
+        entry = make_entry()
+        device = make_device(
+            beverage_catalog=lambda **_: _catalog(*names),
+            brew_entry=lambda bid: {"name": names[bid]},
+            is_mug_variant=lambda bid: bid == 0x50,
+            has_recipe=lambda bid: published.get(bid),
+        )
+        monitor = FakeMonitorData(status_name="ready")
+        _, entities = await setup_entities(hass, entry, device, select_mod, monitor)
+        recipe = _recipe_select(entities)
+        assert recipe.options == ["Espresso"]
+        published[0x50] = True  # the cloud seed indexed the mug recipe
+        async_dispatcher_send(hass, catalog_ready_signal(entry.entry_id))
+        await hass.async_block_till_done()
+        assert recipe.options == ["Espresso", "Mug Americano"]
+        assert recipe.extra_state_attributes["mug_variant_options"] == ["Mug Americano"]
+
+    async def test_no_catalog_attributes_without_options(self, hass):
+        _, entities = await _setup(hass, beverage_catalog=lambda **_: [])
+        assert _recipe_select(entities).extra_state_attributes is None
 
     async def test_eletta_map_hides_its_mug_variants(self, hass):
         """Against the packaged ECAM452 map of the installed library."""
@@ -73,11 +118,37 @@ class TestRecipeSelect:
             beverage_catalog=lambda **_: _catalog(*drinks),
             brew_entry=eletta.brew_entry,
             is_mug_variant=eletta.is_mug_variant,
+            # No properties snapshot yet: the library reports None.
+            has_recipe=eletta.has_recipe,
         )
         options = _recipe_select(entities).options
         assert len(mugs) == 18
+        assert eletta.has_recipe(0x50) is None
         assert not mugs & set(options)
         assert {"Americano", "Tea"} <= set(options)
+
+    async def test_eletta_map_offers_mug_variants_with_recipes(self, hass):
+        """Against the packaged ECAM452 map: once the machine publishes the
+        mug recipes, all 18 mug sizes are offered and flagged."""
+        path = Path(devices_pkg.__file__).parent / "ECAM452.json"
+        eletta = Device.from_map(SimpleNamespace(), device_map_path=str(path))
+        drinks = {
+            int(e["beverage_id"]): e
+            for key, e in eletta.command_map.items()
+            if "beverage_id" in e and key != "stop"
+        }
+        mugs = {e["name"] for bid, e in drinks.items() if eletta.is_mug_variant(bid)}
+        _, entities = await _setup(
+            hass,
+            beverage_catalog=lambda **_: _catalog(*drinks),
+            brew_entry=eletta.brew_entry,
+            is_mug_variant=eletta.is_mug_variant,
+            has_recipe=lambda bid: True,
+        )
+        recipe = _recipe_select(entities)
+        assert mugs <= set(recipe.options)
+        assert set(recipe.extra_state_attributes["mug_variant_options"]) == mugs
+        assert {"Americano", "Tea"} <= set(recipe.options)
 
     async def test_empty_catalogue_no_options(self, hass):
         _, entities = await _setup(hass, beverage_catalog=lambda **_: [])
