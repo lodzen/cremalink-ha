@@ -318,6 +318,7 @@ class CremalinkRecipeSelect(_BaseSelect, RestoreEntity):
         self._attr_unique_id = f"{entry.entry_id}_recipe"
         self._attr_icon = "mdi:coffee-maker-outline"
         self._options: dict[str, int] = {}  # label -> beverage_id
+        self._mug_variant_ids: set[int] = set()
         self._options_refetched_at = 0.0
         self._catalog_signal = catalog_ready_signal(entry.entry_id)
 
@@ -403,15 +404,20 @@ class CremalinkRecipeSelect(_BaseSelect, RestoreEntity):
         if not beverages:
             return
         options: dict[str, int] = {}
+        mug_variant_ids: set[int] = set()
         for bev in beverages:
             entry = self.device.brew_entry(bev.bev_id) or {}
-            # Mug sizes of another drink (a catalog fact from the library)
-            # stay out of the list; the base drink is there.
+            # A mug size of another drink is offered only when the machine
+            # publishes a recipe for it; unknown (no snapshot yet) or absent
+            # keeps it out, the base drink is there either way.
             if self.device.is_mug_variant(bev.bev_id):
-                continue
+                if self.device.has_recipe(bev.bev_id) is not True:
+                    continue
+                mug_variant_ids.add(bev.bev_id)
             label = entry.get("name") or _beverage_label(bev)
             options.setdefault(label, bev.bev_id)
         self._options = options
+        self._mug_variant_ids = mug_variant_ids
         # The priming task can outrun entity attachment (hass is None
         # until added) — the next coordinator update writes state then.
         if self.hass is not None:
@@ -435,6 +441,15 @@ class CremalinkRecipeSelect(_BaseSelect, RestoreEntity):
     @property
     def extra_state_attributes(self):
         attrs = {}
+        if self._options:
+            # Catalog facts for frontends: which beverage each option
+            # brews, and which options are the mug size of another drink.
+            attrs["option_beverages"] = dict(self._options)
+            attrs["mug_variant_options"] = [
+                label
+                for label, bid in self._options.items()
+                if bid in self._mug_variant_ids
+            ]
         if self.session.selected_beverage:
             attrs["selected_beverage"] = self.session.selected_beverage
         params = self.session.params
