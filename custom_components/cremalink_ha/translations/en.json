@@ -115,6 +115,60 @@
       "description": "The Cremalink Server add-on is no longer required for local mode. {device_name} ({dsn}) is still using it — reconfigure this device to switch to the built-in local server, then you can uninstall the add-on."
     }
   },
+  "services": {
+    "save_drink": {
+      "name": "Save drink in profile",
+      "description": "Saves changed values of a standard drink in the active profile over the local network. The machine may classify the stored profile recipe as a My Recipe.",
+      "fields": {
+        "device_id": {
+          "name": "Machine",
+          "description": "The coffee machine."
+        },
+        "beverage": {
+          "name": "Drink",
+          "description": "Name, command or numeric beverage id of a standard drink."
+        },
+        "coffee": {
+          "name": "Coffee (ml)",
+          "description": "Coffee amount."
+        },
+        "taste": {
+          "name": "Strength",
+          "description": "Coffee strength."
+        },
+        "milk": {
+          "name": "Milk (s)",
+          "description": "Milk time."
+        },
+        "water": {
+          "name": "Water (ml)",
+          "description": "Water amount."
+        },
+        "tea_temperature": {
+          "name": "Tea temperature",
+          "description": "Temperature for tea."
+        },
+        "brew": {
+          "name": "Brew",
+          "description": "Also start the drink once the machine has confirmed the save."
+        }
+      }
+    },
+    "set_favorites": {
+      "name": "Set favorite drinks",
+      "description": "Sets the favorite drinks of the active profile, for machines without a favorites list of their own. The list is stored in Home Assistant, not on the machine.",
+      "fields": {
+        "device_id": {
+          "name": "Machine",
+          "description": "The coffee machine."
+        },
+        "favorites": {
+          "name": "Favorites",
+          "description": "Beverage ids in the wanted order, up to 12."
+        }
+      }
+    }
+  },
   "entity": {
     "switch": {
       "power": {
@@ -163,6 +217,8 @@
       }
     },
     "button": {
+      "save_recipe": { "name": "Save as My Recipe" },
+      "reset_recipe": { "name": "Restore standard recipe" },
       "cmd_americano": { "name": "Brew Americano" },
       "cmd_brew_over_ice": { "name": "Brew Brew Over Ice" },
       "cmd_caffe_latte": { "name": "Brew Caffe Latte" },
@@ -337,6 +393,15 @@
           "preparing_chocolate": "Preparing chocolate",
           "preparing_milk_alt": "Preparing milk",
           "unknown_29": "Busy"
+        }
+      },
+      "cremalink_recipe_kind": {
+        "name": "Recipe type",
+        "state": {
+          "standard": "Standard",
+          "my_recipe": "My Recipe",
+          "custom": "Custom",
+          "unknown": "Unknown"
         }
       },
       "cremalink_accessory_name": {

@@ -148,6 +148,79 @@ class TestNativeSource:
         assert sensor.native_value == 7
 
 
+class TestNativeMaintenanceCounters:
+    """Datapoint-backed maintenance counters exist on native maps for every
+    connection type — LAN-fetched locally or resolved from the cloud mirror
+    (equally fresh: the machine publishes on its own weekly cadence)."""
+
+    @staticmethod
+    def _maintenance_datapoints():
+        return [
+            CLOUD_COUNTER_CANDIDATES[logical][0]
+            for logical in (
+                "grounds_container_percentage",
+                "descale_percentage",
+                "filter_percentage",
+                "descale_status",
+            )
+        ]
+
+    async def test_local_entry_creates_maintenance_sensors(self, hass):
+        _, entities = await _setup(
+            hass, statistics_datapoints=self._maintenance_datapoints()
+        )
+        by_uid = {e.unique_id: e for e in entities}
+        assert "entry1_stat_grounds_container_percentage" in by_uid
+        assert "entry1_stat_descale_remaining" in by_uid
+        assert "entry1_stat_filter_remaining" in by_uid
+        assert "entry1_stat_descale_status" in by_uid
+        # The A2 sensors exist as before on LAN entries.
+        assert "entry1_stat_total_beverages" in by_uid
+
+    async def test_cloud_entry_native_map_creates_maintenance_sensors(self, hass):
+        _, entities = await _setup(
+            hass,
+            connection=CONNECTION_CLOUD,
+            statistics_datapoints=self._maintenance_datapoints(),
+        )
+        by_uid = {e.unique_id: e for e in entities}
+        assert "entry1_stat_grounds_container_percentage" in by_uid
+        assert "entry1_stat_descale_remaining" in by_uid
+        # No A2 sensors — the table is unreachable over the cloud.
+        assert "entry1_stat_total_beverages" not in by_uid
+        # But the cloud mirror's freshness stamp exists.
+        assert "entry1_statistics_updated" in by_uid
+
+    async def test_cloud_entry_native_map_values_resolve(self, hass):
+        coordinator, entities = await _setup(
+            hass,
+            connection=CONNECTION_CLOUD,
+            statistics_datapoints=self._maintenance_datapoints(),
+        )
+        report = StatisticsReport(source="cloud_counters", complete=True)
+        report.cloud_counters = {
+            "grounds_container_percentage": 53,
+            "descale_percentage": 33,
+            "filter_percentage": 0,
+            "descale_status": 0,
+        }
+        coordinator.statistics = report
+        by_uid = {e.unique_id: e for e in entities}
+        assert by_uid["entry1_stat_grounds_container_percentage"].native_value == 53
+        # Used-up counters show what is left.
+        assert by_uid["entry1_stat_descale_remaining"].native_value == 67
+        assert by_uid["entry1_stat_filter_remaining"].native_value == 100
+        assert by_uid["entry1_stat_descale_status"].native_value == 0
+
+    async def test_no_maintenance_sensors_without_backings(self, hass):
+        """Maps that do not carry the datapoints produce no entities."""
+        _, entities = await _setup(hass, connection=CONNECTION_CLOUD)
+        counters = [
+            e for e in entities if isinstance(e, sensor_mod.CremalinkCloudCounterSensor)
+        ]
+        assert counters == []
+
+
 class TestCloudCounters:
     async def test_cloud_entry_creates_counter_sensors(self, hass):
         _, entities = await _setup(

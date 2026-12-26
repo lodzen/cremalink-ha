@@ -4,11 +4,13 @@ from types import SimpleNamespace
 
 from pytest_homeassistant.common import MockConfigEntry, MockEntityPlatform
 
+from cremalink.ecam.params import is_bean_beverage
 from cremalink.ecam.settings import SETTING_OPTION_MAPS
 from cremalink.ecam.statistics import interpret
 from cremalink.parsing.monitor.profile import MonitorProfile
 from custom_components.cremalink_ha.const import DOMAIN
 from custom_components.cremalink_ha.coordinator import CremalinkCoordinator
+from custom_components.cremalink_ha.favorites import FavoriteStore
 from custom_components.cremalink_ha.recipe_session import RecipeSession
 
 
@@ -86,6 +88,14 @@ def make_device(**overrides):
         is_mug_variant=overrides.get("is_mug_variant", lambda bid: False),
         recipe_params=overrides.get("recipe_params", lambda bid, **_: None),
         brew=overrides.get("brew", lambda *a, **kw: None),
+        save_recipe=overrides.get("save_recipe", lambda *a, **kw: True),
+        savable_recipe_params=overrides.get(
+            "savable_recipe_params",
+            lambda bid: () if is_bean_beverage(bid) else (1, 2, 9, 13, 15),
+        ),
+        publishes_favorites=overrides.get("publishes_favorites", lambda: False),
+        favorite_beverages=overrides.get("favorite_beverages", lambda: None),
+        reset_recipe=overrides.get("reset_recipe", lambda *a, **kw: True),
         catalog_datapoints=overrides.get("catalog_datapoints", []),
         bean_systems=overrides.get("bean_systems", list),
         select_bean_system=overrides.get("select_bean_system", lambda slot: True),
@@ -126,6 +136,7 @@ async def setup_entities(hass, entry, device, platform_module, monitor=None):
         "device": device,
         "embedded_server": None,
         "recipe_session": RecipeSession(device),
+        "favorites": FavoriteStore(hass, entry.entry_id),
     }
     entities = []
     await platform_module.async_setup_entry(hass, entry, entities.extend)

@@ -47,6 +47,11 @@ class TestRecipeSelect:
         recipe = _recipe_select(entities)
         assert recipe.options == ["Espresso", "Espresso Soul"]
         assert recipe.current_option is None
+        assert recipe.extra_state_attributes == {
+            "option_beverages": {"Espresso": 0x01, "Espresso Soul": 0xC8},
+            "favorites_source": "home_assistant",
+            "favorite_beverages": [],
+        }
 
     async def test_mug_variants_are_not_offered(self, hass):
         names = {0x01: "Espresso", 0x50: "Mug Americano", 0x16: "Tea"}

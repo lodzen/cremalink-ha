@@ -19,6 +19,9 @@ from dataclasses import dataclass, field
 from functools import partial
 from typing import TYPE_CHECKING
 
+from cremalink.ecam.catalog import CUSTOM_SLOT_IDS
+from cremalink.ecam.params import TAG_INVERSION
+
 from .const import STANDBY_STATUSES
 
 if TYPE_CHECKING:
@@ -101,6 +104,33 @@ class RecipeSession:
             return False
         current = int(getattr(self.device, "current_profile", 0) or 0) or 1
         return self.params.profile_slot == current
+
+    @property
+    def recipe_kind(self) -> str:
+        """Machine classification of the selected recipe for UI/actions.
+
+        ``INDEX_LENGTH(27)=4`` is the WiFi-app's modified-standard marker
+        (the ``My Recipe`` badge); lower values are machine presets. Custom
+        slots are separate objects, and descriptor-default fallbacks are
+        ``unknown`` because they are not machine-confirmed state.
+        """
+        if not self.ready or self.params is None or self.params.source != "profile":
+            return "unknown"
+        if self.params.beverage_id in CUSTOM_SLOT_IDS:
+            return "custom"
+        index_length = getattr(self.params, "index_length", self.params.values.get(27))
+        if index_length is None:
+            return "unknown"
+        return "my_recipe" if index_length >= 4 else "standard"
+
+    @property
+    def savable_params(self) -> list[int]:
+        """Param ids of the selected recipe the machine can store."""
+        if self.selected_beverage is None or self.params is None:
+            return []
+        if self.params.values.get(TAG_INVERSION) == 1:
+            return []  # unresolved save encoding, protocol.md §14.13
+        return list(self.device.savable_recipe_params(self.selected_beverage))
 
     async def async_ensure_params(
         self, hass: "HomeAssistant", coordinator: "CremalinkCoordinator"

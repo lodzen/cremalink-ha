@@ -8,6 +8,7 @@ from cremalink.ecam.statistics import (
     CLOUD_COUNTER_USED_UP,
     STAT_LABELS,
     candidate_datapoint,
+    datapoint_counter_backings,
 )
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -96,6 +97,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     data = hass.data[DOMAIN][entry.entry_id]
     coordinator = data["coordinator"]
     device = data["device"]
+    session = data.get("recipe_session")
     connection_type = entry.data.get(CONF_CONNECTION_TYPE)
 
     entities = []
@@ -111,16 +113,28 @@ async def async_setup_entry(hass, entry, async_add_entities):
                 options=sorted(set(enums.get(enum_key, {}).values())) or None,
             )
         )
+    if session is not None:
+        entities.append(CremalinkRecipeKindSensor(coordinator, entry, session))
 
     # Statistics sensors are gated by the map's statistics_source and the
-    # entry's connection type (contracts/ha-entities.md): native maps are
-    # LAN-only, cloud_counters maps only make sense on cloud entries.
+    # entry's connection type (contracts/ha-entities.md): the native 0xA2
+    # table needs LAN, but the datapoint-backed maintenance counters are
+    # equally fresh either way — the machine publishes them on its own
+    # (weekly) cadence regardless of read path — so they exist on every
+    # connection type, LAN-fetched locally or resolved from the cloud
+    # mirror.
     statistics_source = getattr(device, "statistics_source", "native")
-    if statistics_source == "native" and connection_type != CONNECTION_CLOUD:
-        for a2_id, (label, unit) in sorted(STAT_LABELS.items()):
-            entities.append(
-                CremalinkStatisticSensor(coordinator, entry, a2_id, label, unit)
-            )
+    if statistics_source == "native":
+        if connection_type != CONNECTION_CLOUD:
+            for a2_id, (label, unit) in sorted(STAT_LABELS.items()):
+                entities.append(
+                    CremalinkStatisticSensor(coordinator, entry, a2_id, label, unit)
+                )
+        backings = datapoint_counter_backings(
+            getattr(device, "statistics_datapoints", None) or []
+        )
+        for logical in sorted(backings):
+            entities.append(CremalinkCloudCounterSensor(coordinator, entry, logical))
     elif statistics_source == "cloud_counters" and connection_type == CONNECTION_CLOUD:
         # Counters with no candidate datapoint on this map produce no entity.
         map_names = set(getattr(device, "statistics_datapoints", None) or [])
@@ -133,7 +147,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
     # Freshness of what the entities show (diagnostic).
     entities.append(CremalinkLastReportSensor(coordinator, entry))
-    if statistics_source == "cloud_counters" and connection_type == CONNECTION_CLOUD:
+    if connection_type == CONNECTION_CLOUD:
         entities.append(CremalinkStatisticsUpdatedSensor(coordinator, entry))
 
     # The used-up levels were shown as such before they became "left" sensors:
@@ -247,6 +261,30 @@ class CremalinkSensor(_CremalinkEntityBase, SensorEntity, RestoreEntity):
             self._standby_cache = value
             return value
         return self._restored
+
+
+class CremalinkRecipeKindSensor(_CremalinkEntityBase, SensorEntity):
+    """Read-only classification of the selected recipe.
+
+    The value is projected from the library's stored ``INDEX_LENGTH`` fact:
+    standard preset, modified ``My Recipe``, custom slot, or unknown while
+    no machine-confirmed params are loaded. It is a state sensor, not a
+    mode selector — reset remains an explicit button action.
+    """
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["standard", "my_recipe", "custom", "unknown"]
+    _attr_icon = "mdi:label-outline"
+
+    def __init__(self, coordinator, entry, session):
+        super().__init__(coordinator, entry)
+        self.session = session
+        self._attr_translation_key = "cremalink_recipe_kind"
+        self._attr_unique_id = f"{entry.entry_id}_recipe_kind"
+
+    @property
+    def native_value(self):
+        return self.session.recipe_kind
 
 
 def _as_utc(value):

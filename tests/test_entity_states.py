@@ -4,6 +4,7 @@ read-failure retention (T042 — FR-033/034/035)."""
 import json
 from pathlib import Path
 
+from cremalink.domain.device import RecipeParams
 from custom_components.cremalink_ha import binary_sensor as bs_mod
 from custom_components.cremalink_ha import sensor as sensor_mod
 from custom_components.cremalink_ha.coordinator import DEFAULT_FAILURE_THRESHOLD
@@ -48,6 +49,10 @@ class TestEnumTranslations:
         for uid, expected_options in (
             ("entry1_status_name", {"in_standby", "waking_up", "ready"}),
             ("entry1_accessory_name", {"none", "latte_crema_hot"}),
+            (
+                "entry1_recipe_kind",
+                {"standard", "my_recipe", "custom", "unknown"},
+            ),
         ):
             entity = by_key[uid]
             assert entity._attr_device_class == SensorDeviceClass.ENUM
@@ -78,6 +83,68 @@ class TestEnumTranslations:
             key = entity._attr_translation_key
             for label in translations["entity"]["sensor"][key]["state"].values():
                 assert "_" not in label
+
+
+class TestRecipeKindSensor:
+    async def test_selected_recipe_classification(self, hass):
+        coordinator, entities = await _setup(hass, sensor_mod)
+        sensor = next(e for e in entities if e.unique_id == "entry1_recipe_kind")
+        session = hass.data["cremalink_ha"]["entry1"]["recipe_session"]
+
+        assert sensor.native_value == "unknown"
+        session.select(1)
+        session.params = RecipeParams(
+            profile_slot=1,
+            beverage_id=1,
+            values={1: 45, 2: 4, 27: 4},
+            source="profile",
+            bounds={1: (20, 40, 180), 2: (0, 4, 5), 27: (0, 1, 4)},
+        )
+        assert sensor.native_value == "my_recipe"
+
+        session.params = RecipeParams(
+            profile_slot=1,
+            beverage_id=1,
+            values={1: 40, 2: 4, 27: 1},
+            source="profile",
+            bounds={1: (20, 40, 180), 2: (0, 4, 5), 27: (0, 1, 4)},
+        )
+        assert sensor.native_value == "standard"
+
+        session.select(230)
+        session.params = RecipeParams(
+            profile_slot=1,
+            beverage_id=230,
+            values={1: 40, 27: 4},
+            source="profile",
+            bounds={1: (20, 40, 180), 27: (0, 1, 4)},
+        )
+        assert sensor.native_value == "custom"
+
+        session.select(1)
+        session.params = RecipeParams(
+            profile_slot=1,
+            beverage_id=1,
+            values={1: 40, 2: 4, 27: 1},
+            source="default",
+            bounds={1: (20, 40, 180), 2: (0, 4, 5), 27: (0, 1, 4)},
+        )
+        assert sensor.native_value == "unknown"
+
+    async def test_recipe_kind_updates_with_coordinator_data(self, hass):
+        coordinator, entities = await _setup(hass, sensor_mod)
+        sensor = next(e for e in entities if e.unique_id == "entry1_recipe_kind")
+        session = hass.data["cremalink_ha"]["entry1"]["recipe_session"]
+        session.select(1)
+        session.params = RecipeParams(
+            profile_slot=1,
+            beverage_id=1,
+            values={1: 45, 2: 4, 27: 4},
+            source="profile",
+            bounds={1: (20, 40, 180), 2: (0, 4, 5), 27: (0, 1, 4)},
+        )
+        coordinator.async_set_updated_data(FakeMonitorData(status_name="ready"))
+        assert sensor.native_value == "my_recipe"
 
 
 class TestStandbySuppression:

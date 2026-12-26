@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import cremalink.devices as devices_pkg
+import yaml
 from cremalink.ecam.monitor_bits import ALARM_BITS, SWITCH_BITS
 from cremalink.ecam.statistics import (
     CLOUD_COUNTER_CANDIDATES,
@@ -98,6 +99,19 @@ def _domain(entity):
 class TestCoverage:
     def test_strings_and_english_translation_are_identical(self):
         assert STRINGS == EN
+
+    def test_service_fields_are_translated_to_english_and_german(self):
+        services = yaml.safe_load((COMPONENT / "services.yaml").read_text())
+        for service, definition in services.items():
+            fields = definition.get("fields", {})
+            for translations in (EN, DE):
+                translated = translations["services"][service]
+                assert translated.get("name")
+                assert translated.get("description")
+                assert set(translated.get("fields", {})) == set(fields), service
+                for field, entry in translated["fields"].items():
+                    assert entry.get("name"), f"{service}.{field}"
+                    assert entry.get("description"), f"{service}.{field}"
 
     async def test_every_entity_is_translated_to_english_and_german(self, hass):
         checked = 0

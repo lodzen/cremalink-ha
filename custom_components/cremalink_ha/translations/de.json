@@ -1,4 +1,58 @@
 {
+  "services": {
+    "save_drink": {
+      "name": "Getränk im Profil speichern",
+      "description": "Speichert geänderte Werte eines Standardgetränks im aktiven Profil über die lokale Netzwerkverbindung. Die Maschine kann das gespeicherte Profilrezept danach als My Recipe einordnen.",
+      "fields": {
+        "device_id": {
+          "name": "Maschine",
+          "description": "Die Kaffeemaschine."
+        },
+        "beverage": {
+          "name": "Getränk",
+          "description": "Name, Befehl oder numerische Getränke-ID eines Standardgetränks."
+        },
+        "coffee": {
+          "name": "Kaffee (ml)",
+          "description": "Kaffeemenge."
+        },
+        "taste": {
+          "name": "Stärke",
+          "description": "Kaffeestärke."
+        },
+        "milk": {
+          "name": "Milch (s)",
+          "description": "Milchdauer."
+        },
+        "water": {
+          "name": "Wasser (ml)",
+          "description": "Wassermenge."
+        },
+        "tea_temperature": {
+          "name": "Teetemperatur",
+          "description": "Temperatur für Tee."
+        },
+        "brew": {
+          "name": "Zubereiten",
+          "description": "Das Getränk auch zubereiten, sobald die Maschine das Speichern bestätigt hat."
+        }
+      }
+    },
+    "set_favorites": {
+      "name": "Lieblingsgetränke festlegen",
+      "description": "Legt die Favoriten des aktiven Profils fest, für Maschinen ohne eigene Favoritenliste. Die Liste wird in Home Assistant gespeichert, nicht an der Maschine.",
+      "fields": {
+        "device_id": {
+          "name": "Maschine",
+          "description": "Die Kaffeemaschine."
+        },
+        "favorites": {
+          "name": "Favoriten",
+          "description": "Getränke-IDs in der gewünschten Reihenfolge, höchstens 12."
+        }
+      }
+    }
+  },
   "entity": {
     "switch": {
       "power": {
@@ -47,6 +101,8 @@
       }
     },
     "button": {
+      "save_recipe": { "name": "Als My Recipe speichern" },
+      "reset_recipe": { "name": "Standardrezept wiederherstellen" },
       "cmd_americano": { "name": "Zubereiten: Americano" },
       "cmd_brew_over_ice": { "name": "Zubereiten: Kalter Kaffee" },
       "cmd_caffe_latte": { "name": "Zubereiten: Caffè Latte" },
@@ -221,6 +277,15 @@
           "preparing_chocolate": "Schokolade wird zubereitet",
           "preparing_milk_alt": "Milch wird zubereitet",
           "unknown_29": "Beschäftigt"
+        }
+      },
+      "cremalink_recipe_kind": {
+        "name": "Rezeptart",
+        "state": {
+          "standard": "Standard",
+          "my_recipe": "My Recipe",
+          "custom": "Eigenes Rezept",
+          "unknown": "Unbekannt"
         }
       },
       "cremalink_accessory_name": {
