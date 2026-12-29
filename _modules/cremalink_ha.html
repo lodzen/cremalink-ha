@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cremalink_ha &mdash; cremalink-ha 2.0.0.dev15 documentation</title>
+  <title>cremalink_ha &mdash; cremalink-ha 2.0.0.dev18 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=446b37ce"></script>
+      <script src="../_static/documentation_options.js?v=3ff19a7f"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -92,6 +92,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">issue_registry</span> <span class="k">as</span> <span class="n">ir</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">translation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.helpers.dispatcher</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_dispatcher_send</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.helpers.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigType</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">cremalink</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">Client</span><span class="p">,</span>
@@ -123,7 +124,9 @@
     <span class="n">catalog_ready_signal</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.coordinator</span><span class="w"> </span><span class="kn">import</span> <span class="n">CremalinkCoordinator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.favorites</span><span class="w"> </span><span class="kn">import</span> <span class="n">FavoriteStore</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.recipe_session</span><span class="w"> </span><span class="kn">import</span> <span class="n">RecipeSession</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.services</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_setup_services</span>
 
 <span class="n">_LOGGER</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
@@ -233,6 +236,15 @@
                 <span class="n">reg</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
                 <span class="n">reg</span><span class="o">.</span><span class="n">entity_id</span><span class="p">,</span>
             <span class="p">)</span>
+
+
+<div class="viewcode-block" id="async_setup">
+<a class="viewcode-back" href="../api/cremalink_ha.html#cremalink_ha.async_setup">[docs]</a>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_setup</span><span class="p">(</span><span class="n">hass</span><span class="p">:</span> <span class="n">HomeAssistant</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">ConfigType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Set up the integration's domain-level actions."""</span>
+    <span class="n">async_setup_services</span><span class="p">(</span><span class="n">hass</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">True</span></div>
+
 
 
 <div class="viewcode-block" id="async_setup_entry">
@@ -379,12 +391,16 @@
     <span class="k">if</span> <span class="n">embedded_server</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">entry</span><span class="o">.</span><span class="n">async_on_unload</span><span class="p">(</span><span class="n">partial</span><span class="p">(</span><span class="n">_async_bounded_stop</span><span class="p">,</span> <span class="n">embedded_server</span><span class="p">,</span> <span class="n">dsn</span><span class="p">))</span>
 
+    <span class="n">favorites</span> <span class="o">=</span> <span class="n">FavoriteStore</span><span class="p">(</span><span class="n">hass</span><span class="p">,</span> <span class="n">entry</span><span class="o">.</span><span class="n">entry_id</span><span class="p">)</span>
+    <span class="k">await</span> <span class="n">favorites</span><span class="o">.</span><span class="n">async_load</span><span class="p">()</span>
+
     <span class="n">hass</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">DOMAIN</span><span class="p">,</span> <span class="p">{})</span>
     <span class="n">hass</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">DOMAIN</span><span class="p">][</span><span class="n">entry</span><span class="o">.</span><span class="n">entry_id</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"coordinator"</span><span class="p">:</span> <span class="n">coordinator</span><span class="p">,</span>
         <span class="s2">"device"</span><span class="p">:</span> <span class="n">device</span><span class="p">,</span>
         <span class="s2">"embedded_server"</span><span class="p">:</span> <span class="n">embedded_server</span><span class="p">,</span>
         <span class="s2">"recipe_session"</span><span class="p">:</span> <span class="n">RecipeSession</span><span class="p">(</span><span class="n">device</span><span class="p">),</span>
+        <span class="s2">"favorites"</span><span class="p">:</span> <span class="n">favorites</span><span class="p">,</span>
     <span class="p">}</span>
     <span class="n">entry</span><span class="o">.</span><span class="n">async_on_unload</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">add_update_listener</span><span class="p">(</span><span class="n">_async_options_updated</span><span class="p">))</span>
 
@@ -519,6 +535,14 @@
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_async_options_updated</span><span class="p">(</span><span class="n">hass</span><span class="p">:</span> <span class="n">HomeAssistant</span><span class="p">,</span> <span class="n">entry</span><span class="p">:</span> <span class="n">ConfigEntry</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Reload the config entry after its local options change."""</span>
     <span class="k">await</span> <span class="n">hass</span><span class="o">.</span><span class="n">config_entries</span><span class="o">.</span><span class="n">async_reload</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">entry_id</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="async_remove_entry">
+<a class="viewcode-back" href="../api/cremalink_ha.html#cremalink_ha.async_remove_entry">[docs]</a>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_remove_entry</span><span class="p">(</span><span class="n">hass</span><span class="p">:</span> <span class="n">HomeAssistant</span><span class="p">,</span> <span class="n">entry</span><span class="p">:</span> <span class="n">ConfigEntry</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Delete what the integration stored for a removed machine."""</span>
+    <span class="k">await</span> <span class="n">FavoriteStore</span><span class="p">(</span><span class="n">hass</span><span class="p">,</span> <span class="n">entry</span><span class="o">.</span><span class="n">entry_id</span><span class="p">)</span><span class="o">.</span><span class="n">async_remove</span><span class="p">()</span></div>
+
 
 
 <div class="viewcode-block" id="async_unload_entry">

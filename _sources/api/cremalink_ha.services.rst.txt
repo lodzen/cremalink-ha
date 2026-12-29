@@ -1,0 +1,7 @@
+cremalink\_ha.services module
+=============================
+
+.. automodule:: cremalink_ha.services
+   :members:
+   :show-inheritance:
+   :undoc-members:

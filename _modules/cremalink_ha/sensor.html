@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cremalink_ha.sensor &mdash; cremalink-ha 2.0.0.dev15 documentation</title>
+  <title>cremalink_ha.sensor &mdash; cremalink-ha 2.0.0.dev18 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=446b37ce"></script>
+      <script src="../../_static/documentation_options.js?v=3ff19a7f"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -86,6 +86,7 @@
     <span class="n">CLOUD_COUNTER_USED_UP</span><span class="p">,</span>
     <span class="n">STAT_LABELS</span><span class="p">,</span>
     <span class="n">candidate_datapoint</span><span class="p">,</span>
+    <span class="n">datapoint_counter_backings</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.components.sensor</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">SensorDeviceClass</span><span class="p">,</span>
@@ -176,6 +177,7 @@
     <span class="n">data</span> <span class="o">=</span> <span class="n">hass</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">DOMAIN</span><span class="p">][</span><span class="n">entry</span><span class="o">.</span><span class="n">entry_id</span><span class="p">]</span>
     <span class="n">coordinator</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"coordinator"</span><span class="p">]</span>
     <span class="n">device</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"device"</span><span class="p">]</span>
+    <span class="n">session</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"recipe_session"</span><span class="p">)</span>
     <span class="n">connection_type</span> <span class="o">=</span> <span class="n">entry</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">CONF_CONNECTION_TYPE</span><span class="p">)</span>
 
     <span class="n">entities</span> <span class="o">=</span> <span class="p">[]</span>
@@ -191,16 +193,28 @@
                 <span class="n">options</span><span class="o">=</span><span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">enums</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">enum_key</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="p">)</span>
+    <span class="k">if</span> <span class="n">session</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">entities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">CremalinkRecipeKindSensor</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="n">session</span><span class="p">))</span>
 
     <span class="c1"># Statistics sensors are gated by the map's statistics_source and the</span>
-    <span class="c1"># entry's connection type (contracts/ha-entities.md): native maps are</span>
-    <span class="c1"># LAN-only, cloud_counters maps only make sense on cloud entries.</span>
+    <span class="c1"># entry's connection type (contracts/ha-entities.md): the native 0xA2</span>
+    <span class="c1"># table needs LAN, but the datapoint-backed maintenance counters are</span>
+    <span class="c1"># equally fresh either way — the machine publishes them on its own</span>
+    <span class="c1"># (weekly) cadence regardless of read path — so they exist on every</span>
+    <span class="c1"># connection type, LAN-fetched locally or resolved from the cloud</span>
+    <span class="c1"># mirror.</span>
     <span class="n">statistics_source</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="s2">"statistics_source"</span><span class="p">,</span> <span class="s2">"native"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">statistics_source</span> <span class="o">==</span> <span class="s2">"native"</span> <span class="ow">and</span> <span class="n">connection_type</span> <span class="o">!=</span> <span class="n">CONNECTION_CLOUD</span><span class="p">:</span>
-        <span class="k">for</span> <span class="n">a2_id</span><span class="p">,</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">STAT_LABELS</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
-            <span class="n">entities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="n">CremalinkStatisticSensor</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="n">a2_id</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span>
-            <span class="p">)</span>
+    <span class="k">if</span> <span class="n">statistics_source</span> <span class="o">==</span> <span class="s2">"native"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">connection_type</span> <span class="o">!=</span> <span class="n">CONNECTION_CLOUD</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">a2_id</span><span class="p">,</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">STAT_LABELS</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+                <span class="n">entities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                    <span class="n">CremalinkStatisticSensor</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="n">a2_id</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span>
+                <span class="p">)</span>
+        <span class="n">backings</span> <span class="o">=</span> <span class="n">datapoint_counter_backings</span><span class="p">(</span>
+            <span class="nb">getattr</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="s2">"statistics_datapoints"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">logical</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">backings</span><span class="p">):</span>
+            <span class="n">entities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">CremalinkCloudCounterSensor</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="n">logical</span><span class="p">))</span>
     <span class="k">elif</span> <span class="n">statistics_source</span> <span class="o">==</span> <span class="s2">"cloud_counters"</span> <span class="ow">and</span> <span class="n">connection_type</span> <span class="o">==</span> <span class="n">CONNECTION_CLOUD</span><span class="p">:</span>
         <span class="c1"># Counters with no candidate datapoint on this map produce no entity.</span>
         <span class="n">map_names</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="s2">"statistics_datapoints"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])</span>
@@ -213,7 +227,7 @@
 
     <span class="c1"># Freshness of what the entities show (diagnostic).</span>
     <span class="n">entities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">CremalinkLastReportSensor</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">))</span>
-    <span class="k">if</span> <span class="n">statistics_source</span> <span class="o">==</span> <span class="s2">"cloud_counters"</span> <span class="ow">and</span> <span class="n">connection_type</span> <span class="o">==</span> <span class="n">CONNECTION_CLOUD</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">connection_type</span> <span class="o">==</span> <span class="n">CONNECTION_CLOUD</span><span class="p">:</span>
         <span class="n">entities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">CremalinkStatisticsUpdatedSensor</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">))</span>
 
     <span class="c1"># The used-up levels were shown as such before they became "left" sensors:</span>
@@ -333,6 +347,33 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">_standby_cache</span> <span class="o">=</span> <span class="n">value</span>
             <span class="k">return</span> <span class="n">value</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_restored</span></div>
+
+
+
+<div class="viewcode-block" id="CremalinkRecipeKindSensor">
+<a class="viewcode-back" href="../../api/cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkRecipeKindSensor">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CremalinkRecipeKindSensor</span><span class="p">(</span><span class="n">_CremalinkEntityBase</span><span class="p">,</span> <span class="n">SensorEntity</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Read-only classification of the selected recipe.</span>
+
+<span class="sd">    The value is projected from the library's stored ``INDEX_LENGTH`` fact:</span>
+<span class="sd">    standard preset, modified ``My Recipe``, custom slot, or unknown while</span>
+<span class="sd">    no machine-confirmed params are loaded. It is a state sensor, not a</span>
+<span class="sd">    mode selector — reset remains an explicit button action.</span>
+<span class="sd">    """</span>
+
+    <span class="n">_attr_device_class</span> <span class="o">=</span> <span class="n">SensorDeviceClass</span><span class="o">.</span><span class="n">ENUM</span>
+    <span class="n">_attr_options</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"standard"</span><span class="p">,</span> <span class="s2">"my_recipe"</span><span class="p">,</span> <span class="s2">"custom"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">]</span>
+    <span class="n">_attr_icon</span> <span class="o">=</span> <span class="s2">"mdi:label-outline"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="n">session</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">coordinator</span><span class="p">,</span> <span class="n">entry</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">session</span> <span class="o">=</span> <span class="n">session</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_attr_translation_key</span> <span class="o">=</span> <span class="s2">"cremalink_recipe_kind"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_attr_unique_id</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">entry_id</span><span class="si">}</span><span class="s2">_recipe_kind"</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">native_value</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">recipe_kind</span></div>
 
 
 

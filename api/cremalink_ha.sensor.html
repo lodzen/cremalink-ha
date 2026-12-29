@@ -6,20 +6,20 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cremalink_ha.sensor module &mdash; cremalink-ha 2.0.0.dev15 documentation</title>
+  <title>cremalink_ha.sensor module &mdash; cremalink-ha 2.0.0.dev18 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=446b37ce"></script>
+      <script src="../_static/documentation_options.js?v=3ff19a7f"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="cremalink_ha.switch module" href="cremalink_ha.switch.html" />
+    <link rel="next" title="cremalink_ha.services module" href="cremalink_ha.services.html" />
     <link rel="prev" title="cremalink_ha.select module" href="cremalink_ha.select.html" /> 
 </head>
 
@@ -52,6 +52,8 @@
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="cremalink_ha.html">cremalink_ha package</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.html#cremalink_ha.EMBEDDED_SERVER_STOP_TIMEOUT"><code class="docutils literal notranslate"><span class="pre">EMBEDDED_SERVER_STOP_TIMEOUT</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cremalink_ha.html#cremalink_ha.async_remove_entry"><code class="docutils literal notranslate"><span class="pre">async_remove_entry()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cremalink_ha.html#cremalink_ha.async_setup"><code class="docutils literal notranslate"><span class="pre">async_setup()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.html#cremalink_ha.async_setup_entry"><code class="docutils literal notranslate"><span class="pre">async_setup_entry()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.html#cremalink_ha.async_unload_entry"><code class="docutils literal notranslate"><span class="pre">async_unload_entry()</span></code></a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="cremalink_ha.html#submodules">Submodules</a><ul class="current">
@@ -61,6 +63,7 @@
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.const.html">cremalink_ha.const module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.coordinator.html">cremalink_ha.coordinator module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.diagnostics.html">cremalink_ha.diagnostics module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.favorites.html">cremalink_ha.favorites module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.number.html">cremalink_ha.number module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html">cremalink_ha.recipe_session module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.registry.html">cremalink_ha.registry module</a></li>
@@ -68,6 +71,7 @@
 <li class="toctree-l3 current"><a class="current reference internal" href="#">cremalink_ha.sensor module</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.sensor.CremalinkCloudCounterSensor"><code class="docutils literal notranslate"><span class="pre">CremalinkCloudCounterSensor</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.sensor.CremalinkLastReportSensor"><code class="docutils literal notranslate"><span class="pre">CremalinkLastReportSensor</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.sensor.CremalinkRecipeKindSensor"><code class="docutils literal notranslate"><span class="pre">CremalinkRecipeKindSensor</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.sensor.CremalinkSensor"><code class="docutils literal notranslate"><span class="pre">CremalinkSensor</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.sensor.CremalinkStatisticSensor"><code class="docutils literal notranslate"><span class="pre">CremalinkStatisticSensor</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.sensor.CremalinkStatisticsUpdatedSensor"><code class="docutils literal notranslate"><span class="pre">CremalinkStatisticsUpdatedSensor</span></code></a></li>
@@ -75,6 +79,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.sensor.async_setup_entry"><code class="docutils literal notranslate"><span class="pre">async_setup_entry()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.services.html">cremalink_ha.services module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.switch.html">cremalink_ha.switch module</a></li>
 </ul>
 </li>
@@ -136,6 +141,22 @@ is lowercase snake_case.</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cremalink_ha.sensor.</span></span><span class="sig-name descname"><span class="pre">CremalinkLastReportSensor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cremalink_ha/sensor.html#CremalinkLastReportSensor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cremalink_ha.sensor.CremalinkLastReportSensor" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">_TimestampSensor</span></code></p>
 <p>When the machine last reported its status.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cremalink_ha.sensor.CremalinkRecipeKindSensor">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cremalink_ha.sensor.</span></span><span class="sig-name descname"><span class="pre">CremalinkRecipeKindSensor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cremalink_ha/sensor.html#CremalinkRecipeKindSensor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cremalink_ha.sensor.CremalinkRecipeKindSensor" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">_CremalinkEntityBase</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">SensorEntity</span></code></p>
+<p>Read-only classification of the selected recipe.</p>
+<p>The value is projected from the library’s stored <code class="docutils literal notranslate"><span class="pre">INDEX_LENGTH</span></code> fact:
+standard preset, modified <code class="docutils literal notranslate"><span class="pre">My</span> <span class="pre">Recipe</span></code>, custom slot, or unknown while
+no machine-confirmed params are loaded. It is a state sensor, not a
+mode selector — reset remains an explicit button action.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="cremalink_ha.sensor.CremalinkRecipeKindSensor.native_value">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">native_value</span></span><a class="headerlink" href="#cremalink_ha.sensor.CremalinkRecipeKindSensor.native_value" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
 </dd></dl>
 
 <dl class="py class">
@@ -220,7 +241,7 @@ expose translated states (T043/FR-033).</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="cremalink_ha.select.html" class="btn btn-neutral float-left" title="cremalink_ha.select module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="cremalink_ha.switch.html" class="btn btn-neutral float-right" title="cremalink_ha.switch module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="cremalink_ha.services.html" class="btn btn-neutral float-right" title="cremalink_ha.services module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

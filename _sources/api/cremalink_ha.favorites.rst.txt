@@ -1,0 +1,7 @@
+cremalink\_ha.favorites module
+==============================
+
+.. automodule:: cremalink_ha.favorites
+   :members:
+   :show-inheritance:
+   :undoc-members:

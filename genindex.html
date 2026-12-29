@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Index &mdash; cremalink-ha 2.0.0.dev15 documentation</title>
+  <title>Index &mdash; cremalink-ha 2.0.0.dev18 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=446b37ce"></script>
+      <script src="_static/documentation_options.js?v=3ff19a7f"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -82,6 +82,7 @@
  | <a href="#C"><strong>C</strong></a>
  | <a href="#D"><strong>D</strong></a>
  | <a href="#E"><strong>E</strong></a>
+ | <a href="#F"><strong>F</strong></a>
  | <a href="#G"><strong>G</strong></a>
  | <a href="#I"><strong>I</strong></a>
  | <a href="#L"><strong>L</strong></a>
@@ -121,8 +122,16 @@
 </li>
       <li><a href="api/cremalink_ha.config_flow.html#cremalink_ha.config_flow.CremalinkConfigFlow.async_get_options_flow">async_get_options_flow() (cremalink_ha.config_flow.CremalinkConfigFlow static method)</a>
 </li>
-      <li><a href="api/cremalink_ha.button.html#cremalink_ha.button.CremalinkButton.async_press">async_press() (cremalink_ha.button.CremalinkButton method)</a>
+      <li><a href="api/cremalink_ha.favorites.html#cremalink_ha.favorites.FavoriteStore.async_load">async_load() (cremalink_ha.favorites.FavoriteStore method)</a>
 </li>
+      <li><a href="api/cremalink_ha.button.html#cremalink_ha.button.CremalinkButton.async_press">async_press() (cremalink_ha.button.CremalinkButton method)</a>
+
+      <ul>
+        <li><a href="api/cremalink_ha.button.html#cremalink_ha.button.CremalinkResetRecipeButton.async_press">(cremalink_ha.button.CremalinkResetRecipeButton method)</a>
+</li>
+        <li><a href="api/cremalink_ha.button.html#cremalink_ha.button.CremalinkSaveRecipeButton.async_press">(cremalink_ha.button.CremalinkSaveRecipeButton method)</a>
+</li>
+      </ul></li>
       <li><a href="api/cremalink_ha.select.html#cremalink_ha.select.CremalinkBeanSelect.async_refresh_state">async_refresh_state() (cremalink_ha.select.CremalinkBeanSelect method)</a>
 
       <ul>
@@ -135,6 +144,10 @@
         <li><a href="api/cremalink_ha.switch.html#cremalink_ha.switch.CremalinkSettingSwitch.async_refresh_state">(cremalink_ha.switch.CremalinkSettingSwitch method)</a>
 </li>
       </ul></li>
+      <li><a href="api/cremalink_ha.favorites.html#cremalink_ha.favorites.FavoriteStore.async_remove">async_remove() (cremalink_ha.favorites.FavoriteStore method)</a>
+</li>
+      <li><a href="api/cremalink_ha.html#cremalink_ha.async_remove_entry">async_remove_entry() (in module cremalink_ha)</a>
+</li>
       <li><a href="api/cremalink_ha.select.html#cremalink_ha.select.CremalinkBeanSelect.async_select_option">async_select_option() (cremalink_ha.select.CremalinkBeanSelect method)</a>
 
       <ul>
@@ -145,7 +158,11 @@
         <li><a href="api/cremalink_ha.select.html#cremalink_ha.select.CremalinkSettingSelect.async_select_option">(cremalink_ha.select.CremalinkSettingSelect method)</a>
 </li>
       </ul></li>
+      <li><a href="api/cremalink_ha.favorites.html#cremalink_ha.favorites.FavoriteStore.async_set">async_set() (cremalink_ha.favorites.FavoriteStore method)</a>
+</li>
       <li><a href="api/cremalink_ha.number.html#cremalink_ha.number.CremalinkParamNumber.async_set_native_value">async_set_native_value() (cremalink_ha.number.CremalinkParamNumber method)</a>
+</li>
+      <li><a href="api/cremalink_ha.html#cremalink_ha.async_setup">async_setup() (in module cremalink_ha)</a>
 </li>
       <li><a href="api/cremalink_ha.html#cremalink_ha.async_setup_entry">async_setup_entry() (in module cremalink_ha)</a>
 
@@ -165,6 +182,8 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/cremalink_ha.services.html#cremalink_ha.services.async_setup_services">async_setup_services() (in module cremalink_ha.services)</a>
+</li>
       <li><a href="api/cremalink_ha.coordinator.html#cremalink_ha.coordinator.CremalinkCoordinator.async_shutdown">async_shutdown() (cremalink_ha.coordinator.CremalinkCoordinator method)</a>
 </li>
       <li><a href="api/cremalink_ha.config_flow.html#cremalink_ha.config_flow.CremalinkConfigFlow.async_step_choose_connection">async_step_choose_connection() (cremalink_ha.config_flow.CremalinkConfigFlow method)</a>
@@ -209,6 +228,10 @@
 
       <ul>
         <li><a href="api/cremalink_ha.button.html#cremalink_ha.button.CremalinkButton.available">(cremalink_ha.button.CremalinkButton property)</a>
+</li>
+        <li><a href="api/cremalink_ha.button.html#cremalink_ha.button.CremalinkResetRecipeButton.available">(cremalink_ha.button.CremalinkResetRecipeButton property)</a>
+</li>
+        <li><a href="api/cremalink_ha.button.html#cremalink_ha.button.CremalinkSaveRecipeButton.available">(cremalink_ha.button.CremalinkSaveRecipeButton property)</a>
 </li>
         <li><a href="api/cremalink_ha.number.html#cremalink_ha.number.CremalinkParamNumber.available">(cremalink_ha.number.CremalinkParamNumber property)</a>
 </li>
@@ -299,6 +322,13 @@
 </li>
       </ul></li>
       <li>
+    cremalink_ha.favorites
+
+      <ul>
+        <li><a href="api/cremalink_ha.favorites.html#module-cremalink_ha.favorites">module</a>
+</li>
+      </ul></li>
+      <li>
     cremalink_ha.number
 
       <ul>
@@ -331,6 +361,13 @@
 
       <ul>
         <li><a href="api/cremalink_ha.sensor.html#module-cremalink_ha.sensor">module</a>
+</li>
+      </ul></li>
+      <li>
+    cremalink_ha.services
+
+      <ul>
+        <li><a href="api/cremalink_ha.services.html#module-cremalink_ha.services">module</a>
 </li>
       </ul></li>
   </ul></td>
@@ -368,7 +405,13 @@
 </li>
       <li><a href="api/cremalink_ha.select.html#cremalink_ha.select.CremalinkProfileSelect">CremalinkProfileSelect (class in cremalink_ha.select)</a>
 </li>
+      <li><a href="api/cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkRecipeKindSensor">CremalinkRecipeKindSensor (class in cremalink_ha.sensor)</a>
+</li>
       <li><a href="api/cremalink_ha.select.html#cremalink_ha.select.CremalinkRecipeSelect">CremalinkRecipeSelect (class in cremalink_ha.select)</a>
+</li>
+      <li><a href="api/cremalink_ha.button.html#cremalink_ha.button.CremalinkResetRecipeButton">CremalinkResetRecipeButton (class in cremalink_ha.button)</a>
+</li>
+      <li><a href="api/cremalink_ha.button.html#cremalink_ha.button.CremalinkSaveRecipeButton">CremalinkSaveRecipeButton (class in cremalink_ha.button)</a>
 </li>
       <li><a href="api/cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkSensor">CremalinkSensor (class in cremalink_ha.sensor)</a>
 </li>
@@ -439,13 +482,23 @@
   </ul></td>
 </tr></table>
 
+<h2 id="F">F</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/cremalink_ha.favorites.html#cremalink_ha.favorites.FavoriteStore">FavoriteStore (class in cremalink_ha.favorites)</a>
+</li>
+  </ul></td>
+</tr></table>
+
 <h2 id="G">G</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/cremalink_ha.config_flow.html#cremalink_ha.config_flow.get_available_maps">get_available_maps() (in module cremalink_ha.config_flow)</a>
+      <li><a href="api/cremalink_ha.favorites.html#cremalink_ha.favorites.FavoriteStore.get">get() (cremalink_ha.favorites.FavoriteStore method)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/cremalink_ha.config_flow.html#cremalink_ha.config_flow.get_available_maps">get_available_maps() (in module cremalink_ha.config_flow)</a>
+</li>
       <li><a href="api/cremalink_ha.config_flow.html#cremalink_ha.config_flow.get_map_data">get_map_data() (in module cremalink_ha.config_flow)</a>
 </li>
   </ul></td>
@@ -484,6 +537,8 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.MAX_DEFAULT_RETRIES">MAX_DEFAULT_RETRIES (in module cremalink_ha.recipe_session)</a>
 </li>
+      <li><a href="api/cremalink_ha.favorites.html#cremalink_ha.favorites.MAX_FAVORITES">MAX_FAVORITES (in module cremalink_ha.favorites)</a>
+</li>
       <li><a href="api/cremalink_ha.registry.html#cremalink_ha.registry.migrate_unique_ids">migrate_unique_ids() (in module cremalink_ha.registry)</a>
 </li>
       <li>
@@ -504,6 +559,8 @@
 </li>
         <li><a href="api/cremalink_ha.diagnostics.html#module-cremalink_ha.diagnostics">cremalink_ha.diagnostics</a>
 </li>
+        <li><a href="api/cremalink_ha.favorites.html#module-cremalink_ha.favorites">cremalink_ha.favorites</a>
+</li>
         <li><a href="api/cremalink_ha.number.html#module-cremalink_ha.number">cremalink_ha.number</a>
 </li>
         <li><a href="api/cremalink_ha.recipe_session.html#module-cremalink_ha.recipe_session">cremalink_ha.recipe_session</a>
@@ -513,6 +570,8 @@
         <li><a href="api/cremalink_ha.select.html#module-cremalink_ha.select">cremalink_ha.select</a>
 </li>
         <li><a href="api/cremalink_ha.sensor.html#module-cremalink_ha.sensor">cremalink_ha.sensor</a>
+</li>
+        <li><a href="api/cremalink_ha.services.html#module-cremalink_ha.services">cremalink_ha.services</a>
 </li>
         <li><a href="api/cremalink_ha.switch.html#module-cremalink_ha.switch">cremalink_ha.switch</a>
 </li>
@@ -541,6 +600,8 @@
 
       <ul>
         <li><a href="api/cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkCloudCounterSensor.native_value">(cremalink_ha.sensor.CremalinkCloudCounterSensor property)</a>
+</li>
+        <li><a href="api/cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkRecipeKindSensor.native_value">(cremalink_ha.sensor.CremalinkRecipeKindSensor property)</a>
 </li>
         <li><a href="api/cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkSensor.native_value">(cremalink_ha.sensor.CremalinkSensor property)</a>
 </li>
@@ -593,6 +654,8 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.ready">ready (cremalink_ha.recipe_session.RecipeSession property)</a>
 </li>
+      <li><a href="api/cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.recipe_kind">recipe_kind (cremalink_ha.recipe_session.RecipeSession property)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession">RecipeSession (class in cremalink_ha.recipe_session)</a>
@@ -605,6 +668,8 @@
 <h2 id="S">S</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.savable_params">savable_params (cremalink_ha.recipe_session.RecipeSession property)</a>
+</li>
       <li><a href="api/cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.select">select() (cremalink_ha.recipe_session.RecipeSession method)</a>
 </li>
       <li><a href="api/cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.selected_beverage">selected_beverage (cremalink_ha.recipe_session.RecipeSession attribute)</a>

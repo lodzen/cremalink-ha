@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cremalink_ha.button module &mdash; cremalink-ha 2.0.0.dev15 documentation</title>
+  <title>cremalink_ha.button module &mdash; cremalink-ha 2.0.0.dev18 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=446b37ce"></script>
+      <script src="../_static/documentation_options.js?v=3ff19a7f"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -52,12 +52,16 @@
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="cremalink_ha.html">cremalink_ha package</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.html#cremalink_ha.EMBEDDED_SERVER_STOP_TIMEOUT"><code class="docutils literal notranslate"><span class="pre">EMBEDDED_SERVER_STOP_TIMEOUT</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cremalink_ha.html#cremalink_ha.async_remove_entry"><code class="docutils literal notranslate"><span class="pre">async_remove_entry()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cremalink_ha.html#cremalink_ha.async_setup"><code class="docutils literal notranslate"><span class="pre">async_setup()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.html#cremalink_ha.async_setup_entry"><code class="docutils literal notranslate"><span class="pre">async_setup_entry()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.html#cremalink_ha.async_unload_entry"><code class="docutils literal notranslate"><span class="pre">async_unload_entry()</span></code></a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="cremalink_ha.html#submodules">Submodules</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.binary_sensor.html">cremalink_ha.binary_sensor module</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">cremalink_ha.button module</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.button.CremalinkButton"><code class="docutils literal notranslate"><span class="pre">CremalinkButton</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.button.CremalinkResetRecipeButton"><code class="docutils literal notranslate"><span class="pre">CremalinkResetRecipeButton</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.button.CremalinkSaveRecipeButton"><code class="docutils literal notranslate"><span class="pre">CremalinkSaveRecipeButton</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cremalink_ha.button.async_setup_entry"><code class="docutils literal notranslate"><span class="pre">async_setup_entry()</span></code></a></li>
 </ul>
 </li>
@@ -65,11 +69,13 @@
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.const.html">cremalink_ha.const module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.coordinator.html">cremalink_ha.coordinator module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.diagnostics.html">cremalink_ha.diagnostics module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.favorites.html">cremalink_ha.favorites module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.number.html">cremalink_ha.number module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html">cremalink_ha.recipe_session module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.registry.html">cremalink_ha.registry module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.select.html">cremalink_ha.select module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.sensor.html">cremalink_ha.sensor module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.services.html">cremalink_ha.services module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.switch.html">cremalink_ha.switch module</a></li>
 </ul>
 </li>
@@ -126,6 +132,58 @@ button unavailable; standby itself does. A press during the
 transition is rejected in <a class="reference internal" href="#cremalink_ha.button.CremalinkButton.async_press" title="cremalink_ha.button.CremalinkButton.async_press"><code class="xref py py-meth docutils literal notranslate"><span class="pre">async_press()</span></code></a>. <code class="docutils literal notranslate"><span class="pre">is_busy</span></code> (the
 monitor’s action byte, latched in standby) only counts as a running
 brew while the status says so.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cremalink_ha.button.CremalinkResetRecipeButton">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cremalink_ha.button.</span></span><span class="sig-name descname"><span class="pre">CremalinkResetRecipeButton</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cremalink_ha/button.html#CremalinkResetRecipeButton"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cremalink_ha.button.CremalinkResetRecipeButton" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">CoordinatorEntity</span></code>[<a class="reference internal" href="cremalink_ha.coordinator.html#cremalink_ha.coordinator.CremalinkCoordinator" title="cremalink_ha.coordinator.CremalinkCoordinator"><code class="xref py py-class docutils literal notranslate"><span class="pre">CremalinkCoordinator</span></code></a>], <code class="xref py py-class docutils literal notranslate"><span class="pre">ButtonEntity</span></code></p>
+<p>Reset the selected standard recipe’s machine-managed customization.</p>
+<p>The button is only offered while the loaded profile recipe is already
+classified as <code class="docutils literal notranslate"><span class="pre">My</span> <span class="pre">Recipe</span></code> (<code class="docutils literal notranslate"><span class="pre">INDEX_LENGTH</span> <span class="pre">==</span> <span class="pre">4</span></code>). Pressing it calls
+the library’s guarded <code class="docutils literal notranslate"><span class="pre">DELETE_BEVERAGE</span></code> reset path and waits for the
+machine’s descriptor-default republish; it never toggles a protocol
+flag directly. Custom recipes are not offered here because their
+delete semantics are separate.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cremalink_ha.button.CremalinkResetRecipeButton.async_press">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">async_press</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cremalink_ha/button.html#CremalinkResetRecipeButton.async_press"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cremalink_ha.button.CremalinkResetRecipeButton.async_press" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cremalink_ha.button.CremalinkResetRecipeButton.available">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">available</span></span><a class="headerlink" href="#cremalink_ha.button.CremalinkResetRecipeButton.available" title="Link to this definition"></a></dt>
+<dd><p>Return if entity is available.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cremalink_ha.button.CremalinkSaveRecipeButton">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cremalink_ha.button.</span></span><span class="sig-name descname"><span class="pre">CremalinkSaveRecipeButton</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cremalink_ha/button.html#CremalinkSaveRecipeButton"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cremalink_ha.button.CremalinkSaveRecipeButton" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">CoordinatorEntity</span></code>[<a class="reference internal" href="cremalink_ha.coordinator.html#cremalink_ha.coordinator.CremalinkCoordinator" title="cremalink_ha.coordinator.CremalinkCoordinator"><code class="xref py py-class docutils literal notranslate"><span class="pre">CremalinkCoordinator</span></code></a>], <code class="xref py py-class docutils literal notranslate"><span class="pre">ButtonEntity</span></code></p>
+<p>Persist the selected recipe’s effective slider values.</p>
+<p>One button follows <code class="docutils literal notranslate"><span class="pre">select.recipe</span></code> rather than creating one entity
+per drink. The write is deliberately explicit: brewing remains
+transient, while this button sends the session’s stored values plus
+pending overrides through the library’s confirmed <code class="docutils literal notranslate"><span class="pre">SAVE_BEVERAGE</span></code>
+path. BeanAdapt and inversion recipes stay unavailable because their
+save encodings/datapoints are unresolved in protocol.md §14.13.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cremalink_ha.button.CremalinkSaveRecipeButton.async_press">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">async_press</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cremalink_ha/button.html#CremalinkSaveRecipeButton.async_press"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cremalink_ha.button.CremalinkSaveRecipeButton.async_press" title="Link to this definition"></a></dt>
+<dd><p>Save stored values + the pending overrides snapshot.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cremalink_ha.button.CremalinkSaveRecipeButton.available">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">available</span></span><a class="headerlink" href="#cremalink_ha.button.CremalinkSaveRecipeButton.available" title="Link to this definition"></a></dt>
+<dd><p>Available only with machine-confirmed params on a ready machine.</p>
+<p><code class="docutils literal notranslate"><span class="pre">source=&quot;default&quot;</span></code> is good enough for a transient brew fallback,
+but not for a persistent write: saving descriptor defaults could
+clobber recipe fields the machine never read back.</p>
 </dd></dl>
 
 </dd></dl>

@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cremalink_ha package &mdash; cremalink-ha 2.0.0.dev15 documentation</title>
+  <title>cremalink_ha package &mdash; cremalink-ha 2.0.0.dev18 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=446b37ce"></script>
+      <script src="../_static/documentation_options.js?v=3ff19a7f"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -52,6 +52,8 @@
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">cremalink_ha package</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#cremalink_ha.EMBEDDED_SERVER_STOP_TIMEOUT"><code class="docutils literal notranslate"><span class="pre">EMBEDDED_SERVER_STOP_TIMEOUT</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#cremalink_ha.async_remove_entry"><code class="docutils literal notranslate"><span class="pre">async_remove_entry()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#cremalink_ha.async_setup"><code class="docutils literal notranslate"><span class="pre">async_setup()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#cremalink_ha.async_setup_entry"><code class="docutils literal notranslate"><span class="pre">async_setup_entry()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#cremalink_ha.async_unload_entry"><code class="docutils literal notranslate"><span class="pre">async_unload_entry()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#submodules">Submodules</a><ul>
@@ -61,11 +63,13 @@
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.const.html">cremalink_ha.const module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.coordinator.html">cremalink_ha.coordinator module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.diagnostics.html">cremalink_ha.diagnostics module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.favorites.html">cremalink_ha.favorites module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.number.html">cremalink_ha.number module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html">cremalink_ha.recipe_session module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.registry.html">cremalink_ha.registry module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.select.html">cremalink_ha.select module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.sensor.html">cremalink_ha.sensor module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.services.html">cremalink_ha.services module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.switch.html">cremalink_ha.switch module</a></li>
 </ul>
 </li>
@@ -107,6 +111,18 @@
 <dd><p>Belt-and-suspenders bound on top of embedded.py’s own site shutdown_timeout –
 a stuck teardown must never block a reload/unload/removal indefinitely
 (research.md #7, tasks.md Phase 9).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cremalink_ha.async_remove_entry">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cremalink_ha.</span></span><span class="sig-name descname"><span class="pre">async_remove_entry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hass</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">homeassistant.core.HomeAssistant</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entry</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">homeassistant.config_entries.ConfigEntry</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/cremalink_ha.html#async_remove_entry"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cremalink_ha.async_remove_entry" title="Link to this definition"></a></dt>
+<dd><p>Delete what the integration stored for a removed machine.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cremalink_ha.async_setup">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cremalink_ha.</span></span><span class="sig-name descname"><span class="pre">async_setup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hass</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">homeassistant.core.HomeAssistant</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">homeassistant.helpers.typing.ConfigType</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../_modules/cremalink_ha.html#async_setup"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cremalink_ha.async_setup" title="Link to this definition"></a></dt>
+<dd><p>Set up the integration’s domain-level actions.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -164,6 +180,16 @@ a stuck teardown must never block a reload/unload/removal indefinitely
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.button.html#cremalink_ha.button.CremalinkButton"><code class="docutils literal notranslate"><span class="pre">CremalinkButton</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.button.html#cremalink_ha.button.CremalinkButton.async_press"><code class="docutils literal notranslate"><span class="pre">CremalinkButton.async_press()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.button.html#cremalink_ha.button.CremalinkButton.available"><code class="docutils literal notranslate"><span class="pre">CremalinkButton.available</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="cremalink_ha.button.html#cremalink_ha.button.CremalinkResetRecipeButton"><code class="docutils literal notranslate"><span class="pre">CremalinkResetRecipeButton</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.button.html#cremalink_ha.button.CremalinkResetRecipeButton.async_press"><code class="docutils literal notranslate"><span class="pre">CremalinkResetRecipeButton.async_press()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.button.html#cremalink_ha.button.CremalinkResetRecipeButton.available"><code class="docutils literal notranslate"><span class="pre">CremalinkResetRecipeButton.available</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="cremalink_ha.button.html#cremalink_ha.button.CremalinkSaveRecipeButton"><code class="docutils literal notranslate"><span class="pre">CremalinkSaveRecipeButton</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.button.html#cremalink_ha.button.CremalinkSaveRecipeButton.async_press"><code class="docutils literal notranslate"><span class="pre">CremalinkSaveRecipeButton.async_press()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.button.html#cremalink_ha.button.CremalinkSaveRecipeButton.available"><code class="docutils literal notranslate"><span class="pre">CremalinkSaveRecipeButton.available</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.button.html#cremalink_ha.button.async_setup_entry"><code class="docutils literal notranslate"><span class="pre">async_setup_entry()</span></code></a></li>
@@ -225,6 +251,17 @@ a stuck teardown must never block a reload/unload/removal indefinitely
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.diagnostics.html#cremalink_ha.diagnostics.async_get_config_entry_diagnostics"><code class="docutils literal notranslate"><span class="pre">async_get_config_entry_diagnostics()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="cremalink_ha.favorites.html">cremalink_ha.favorites module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cremalink_ha.favorites.html#cremalink_ha.favorites.FavoriteStore"><code class="docutils literal notranslate"><span class="pre">FavoriteStore</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.favorites.html#cremalink_ha.favorites.FavoriteStore.async_load"><code class="docutils literal notranslate"><span class="pre">FavoriteStore.async_load()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.favorites.html#cremalink_ha.favorites.FavoriteStore.async_remove"><code class="docutils literal notranslate"><span class="pre">FavoriteStore.async_remove()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.favorites.html#cremalink_ha.favorites.FavoriteStore.async_set"><code class="docutils literal notranslate"><span class="pre">FavoriteStore.async_set()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.favorites.html#cremalink_ha.favorites.FavoriteStore.get"><code class="docutils literal notranslate"><span class="pre">FavoriteStore.get()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="cremalink_ha.favorites.html#cremalink_ha.favorites.MAX_FAVORITES"><code class="docutils literal notranslate"><span class="pre">MAX_FAVORITES</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="cremalink_ha.number.html">cremalink_ha.number module</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.number.html#cremalink_ha.number.CremalinkParamNumber"><code class="docutils literal notranslate"><span class="pre">CremalinkParamNumber</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.number.html#cremalink_ha.number.CremalinkParamNumber.async_set_native_value"><code class="docutils literal notranslate"><span class="pre">CremalinkParamNumber.async_set_native_value()</span></code></a></li>
@@ -251,6 +288,8 @@ a stuck teardown must never block a reload/unload/removal indefinitely
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.overrides"><code class="docutils literal notranslate"><span class="pre">RecipeSession.overrides</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.params"><code class="docutils literal notranslate"><span class="pre">RecipeSession.params</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.ready"><code class="docutils literal notranslate"><span class="pre">RecipeSession.ready</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.recipe_kind"><code class="docutils literal notranslate"><span class="pre">RecipeSession.recipe_kind</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.savable_params"><code class="docutils literal notranslate"><span class="pre">RecipeSession.savable_params</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.select"><code class="docutils literal notranslate"><span class="pre">RecipeSession.select()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.selected_beverage"><code class="docutils literal notranslate"><span class="pre">RecipeSession.selected_beverage</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.recipe_session.html#cremalink_ha.recipe_session.RecipeSession.set_override"><code class="docutils literal notranslate"><span class="pre">RecipeSession.set_override()</span></code></a></li>
@@ -315,6 +354,10 @@ a stuck teardown must never block a reload/unload/removal indefinitely
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkLastReportSensor"><code class="docutils literal notranslate"><span class="pre">CremalinkLastReportSensor</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkRecipeKindSensor"><code class="docutils literal notranslate"><span class="pre">CremalinkRecipeKindSensor</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkRecipeKindSensor.native_value"><code class="docutils literal notranslate"><span class="pre">CremalinkRecipeKindSensor.native_value</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkSensor"><code class="docutils literal notranslate"><span class="pre">CremalinkSensor</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkSensor.async_added_to_hass"><code class="docutils literal notranslate"><span class="pre">CremalinkSensor.async_added_to_hass()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkSensor.extra_state_attributes"><code class="docutils literal notranslate"><span class="pre">CremalinkSensor.extra_state_attributes</span></code></a></li>
@@ -328,6 +371,10 @@ a stuck teardown must never block a reload/unload/removal indefinitely
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.CremalinkStatisticsUpdatedSensor"><code class="docutils literal notranslate"><span class="pre">CremalinkStatisticsUpdatedSensor</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.MONITOR_SENSORS"><code class="docutils literal notranslate"><span class="pre">MONITOR_SENSORS</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="cremalink_ha.sensor.html#cremalink_ha.sensor.async_setup_entry"><code class="docutils literal notranslate"><span class="pre">async_setup_entry()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cremalink_ha.services.html">cremalink_ha.services module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cremalink_ha.services.html#cremalink_ha.services.async_setup_services"><code class="docutils literal notranslate"><span class="pre">async_setup_services()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="cremalink_ha.switch.html">cremalink_ha.switch module</a><ul>
