@@ -35,6 +35,12 @@ async def _setup(hass, module, monitor=None, **dev):
     )
 
 
+async def _finish_slow_lanes(coordinator):
+    task = coordinator._slow_lanes_task
+    if task is not None:
+        await task
+
+
 class TestEnumTranslations:
     async def test_enum_sensors_declare_translation_key_and_options(self, hass):
         _, entities = await _setup(hass, sensor_mod)
@@ -186,6 +192,7 @@ class TestCurrentProfileRefresh:
             hass, make_entry(), device, sensor_mod, monitor
         )
         await coordinator._async_update_data()
+        await _finish_slow_lanes(coordinator)
         assert calls == [1]
 
     async def test_first_update_lands_monitor_before_slow_lanes(self, hass):
@@ -209,6 +216,7 @@ class TestCurrentProfileRefresh:
         assert calls == []
         assert settings_calls == []
         await coordinator._async_update_data()
+        await _finish_slow_lanes(coordinator)
         assert calls == [1]
         assert settings_calls == [1]
 
@@ -241,6 +249,7 @@ class TestCurrentProfileRefresh:
         assert stats_calls == []
         monitor.status_name = "ready"
         await coordinator._async_update_data()
+        await _finish_slow_lanes(coordinator)
         assert calls == [1]
         assert settings_calls == [1]
         assert stats_calls == [1]

@@ -81,11 +81,21 @@ NOT_BREWING_STATUSES = NOT_READY_STATUSES | {"rinsing"}
 TRANSLATED_COMMANDS = frozenset(
     {
         "americano",
+        "brew_over_ice",
         "caffe_latte",
         "cappuccino",
         "cappuccino_mix",
         "cappuccino_plus",
         "coffee",
+        "coffee_pot",
+        "cold_brew",
+        "cold_brew_cappuccino",
+        "cold_brew_cappuccino_mug",
+        "cold_brew_latte",
+        "cold_brew_latte_mug",
+        "cold_brew_mug",
+        "cold_brew_pot",
+        "cold_brew_to_mix",
         "cortado",
         "doppio_plus",
         "double_espresso",
@@ -95,9 +105,33 @@ TRANSLATED_COMMANDS = frozenset(
         "flat_white",
         "hot_milk",
         "hot_water",
+        "iced_americano",
+        "iced_caffe_latte",
+        "iced_cappuccino",
+        "iced_cappuccino_mix",
+        "iced_cold_milk",
+        "iced_flat_white",
+        "iced_latte_macchiato",
         "latte_macchiato",
         "long_coffee",
+        "mug_americano",
+        "mug_caffe_latte",
+        "mug_cappuccino",
+        "mug_cappuccino_mix",
+        "mug_flat_white",
+        "mug_hot_milk",
+        "mug_iced_americano",
+        "mug_iced_caffe_latte",
+        "mug_iced_cappuccino",
+        "mug_iced_cappuccino_mix",
+        "mug_iced_cold_milk",
+        "mug_iced_flat_white",
+        "mug_iced_latte_macchiato",
+        "mug_latte_macchiato",
+        "mug_over_ice",
+        "over_ice_espresso",
         "stop",
+        "tea",
     }
 )
 
@@ -105,3 +139,21 @@ TRANSLATED_COMMANDS = frozenset(
 #: ``going_to_sleep`` is deliberately absent — the transition into standby
 #: must not grey the buttons out, only reaching standby does.
 BUTTON_UNAVAILABLE_STATUSES = (STANDBY_STATUSES - {"going_to_sleep"}) | {"waking_up"}
+
+
+#: Machine settings Home Assistant exposes as entities. The coordinator polls
+#: only the datapoints behind these, so a setting the library adds changes
+#: nothing here until it is listed.
+#: Setting selects: (setting key, suffix). The suffix is the unique-id tail
+#: and the entity translation key (name and option labels).
+SETTING_SELECTS = [
+    ("auto_off", "setting_auto_off"),
+    ("water_hardness", "setting_water_hardness"),
+    ("temperature", "setting_temperature"),
+]
+
+#: Bit-setting switches: (setting key, suffix, icon).
+SETTING_SWITCHES = [
+    ("beep", "setting_beep", "mdi:vibrate"),
+    ("energy_saving", "setting_energy_saving", "mdi:leaf"),
+]

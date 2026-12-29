@@ -12,7 +12,7 @@ from cremalink.ecam.settings import SETTING_BIT_MAPS, SETTING_OPTION_MAPS
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import DOMAIN, STANDBY_STATUSES
+from .const import DOMAIN, SETTING_SELECTS, SETTING_SWITCHES, STANDBY_STATUSES
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -35,15 +35,24 @@ STATISTICS_BREW_SETTLE_SECONDS = 10.0
 #: flooding the single-GET-per-poll command queue.
 SETTINGS_INTERVAL = timedelta(seconds=15)
 
-#: Datapoint hints backing live entities — the refresh requests only
-#: these (aoff/water/user_conf → 3 GETs) so interactive commands aren't
-#: starved by a 6-GET burst on the single-GET-per-poll drain.
-_SETTINGS_HOT_HINTS = {
-    s.datapoint_hint
-    for maps in (SETTING_OPTION_MAPS, SETTING_BIT_MAPS)
-    for s in maps.values()
-    if s.datapoint_hint
-}
+
+def settings_hot_hints(option_maps, bit_maps):
+    """Datapoint hints of the settings HA exposes (``SETTING_SELECTS`` and
+    ``SETTING_SWITCHES``), not of every setting the library knows.
+
+    The refresh requests only these, so interactive commands aren't starved
+    by extra GETs on the single-GET-per-poll drain (protocol.md §14.12).
+    """
+    settings = [option_maps.get(key) for key, _ in SETTING_SELECTS]
+    settings += [bit_maps.get(key) for key, *_ in SETTING_SWITCHES]
+    return frozenset(s.datapoint_hint for s in settings if s and s.datapoint_hint)
+
+
+_SETTINGS_HOT_HINTS = settings_hot_hints(SETTING_OPTION_MAPS, SETTING_BIT_MAPS)
+
+#: Option settings HA exposes: ``get_settings`` evaluates only these, so a
+#: setting the library adds never falls back to a slow ``0x95`` read here.
+_SETTINGS_KEYS = frozenset(key for key, _ in SETTING_SELECTS)
 
 #: Consecutive failed refreshes tolerated before entities go unavailable
 #: (FR-035 — a single transient LAN/transport failure must not flap state).
@@ -145,7 +154,8 @@ class CremalinkCoordinator(DataUpdateCoordinator[MonitorView]):
     async def _async_fetch_settings(self) -> None:
         """Refresh the tracked settings values/bits when due.
 
-        ``get_settings`` requests + harvests every settings datapoint;
+        ``get_settings`` requests + harvests the datapoints of the exposed
+        settings (``SETTING_SELECTS``/``SETTING_SWITCHES``);
         ``get_setting_bits(refresh=False)`` then reads param ``0x003F``
         off the freshly stored republishes — one GET round total.
         Failures keep the previous values: transient LAN errors must
@@ -163,7 +173,7 @@ class CremalinkCoordinator(DataUpdateCoordinator[MonitorView]):
             return
         try:
             values = await self.hass.async_add_executor_job(
-                partial(get_settings, hints=_SETTINGS_HOT_HINTS)
+                partial(get_settings, hints=_SETTINGS_HOT_HINTS, keys=_SETTINGS_KEYS)
             )
         except (OSError, ValueError, RuntimeError) as err:
             _LOGGER.debug("Settings fetch failed: %s", err)

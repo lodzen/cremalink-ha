@@ -1,7 +1,15 @@
 """Setting selects: option maps, gated writes, confirmed-state only (T035)."""
 
+from pathlib import Path
+from types import SimpleNamespace
+
+import cremalink
 import pytest
+from cremalink.domain.device import Device
+from cremalink.ecam.settings import SETTING_BIT_MAPS, SETTING_OPTION_MAPS
+from custom_components.cremalink_ha import coordinator as coordinator_mod
 from custom_components.cremalink_ha import select as select_mod
+from custom_components.cremalink_ha.const import SETTING_SELECTS, SETTING_SWITCHES
 from homeassistant.exceptions import HomeAssistantError
 
 from tests.helpers import (
@@ -17,6 +25,11 @@ async def _setup(hass, **dev):
     device = make_device(**dev)
     monitor = FakeMonitorData(status_name="ready")
     return await setup_entities(hass, entry, device, select_mod, monitor)
+
+
+DEVICES = Path(cremalink.__file__).parent / "devices"
+ECAM452 = DEVICES / "ECAM452.json"
+ECAM610 = DEVICES / "ECAM610.json"
 
 
 def _by_uid(entities, uid):
@@ -120,6 +133,42 @@ class TestWaterHardness:
         assert writes == [("water_hardness", 2)]
 
 
+class TestCoffeeTemperature:
+    async def test_options_and_current(self, hass):
+        _, entities = await _setup(hass, get_settings=lambda **_: {"temperature": 1})
+        sel = _by_uid(entities, "entry1_setting_temperature")
+        # A map without setting_levels gets the library default: three.
+        assert sel.options == ["low", "medium", "high"]
+        assert sel.current_option == "medium"
+
+    async def test_select_writes_index(self, hass):
+        writes = []
+        _, entities = await _setup(
+            hass, set_setting=lambda key, idx: writes.append((key, idx)) or True
+        )
+        sel = _by_uid(entities, "entry1_setting_temperature")
+        await sel.async_select_option("high")
+        assert writes == [("temperature", 2)]
+
+    async def test_only_the_levels_the_model_offers(self, hass):
+        # The real ECAM452 map: three levels; a stored 3 ("max") has no label.
+        eletta = Device.from_map(SimpleNamespace(), device_map_path=str(ECAM452))
+        _, entities = await _setup(
+            hass,
+            get_settings=lambda **_: {"temperature": 3},
+            setting_options=eletta.setting_options,
+        )
+        sel = _by_uid(entities, "entry1_setting_temperature")
+        assert sel.options == ["low", "medium", "high"]
+        assert sel.current_option is None
+        with pytest.raises(ValueError):
+            await sel.async_select_option("max")
+
+    async def test_flag_off_creates_no_select(self, hass):
+        _, entities = await _setup(hass, capabilities={"globalTemperature": False})
+        assert "entry1_setting_temperature" not in {e.unique_id for e in entities}
+
+
 class TestCapabilityGating:
     async def test_unsupported_capability_creates_no_select(self, hass):
         _, entities = await _setup(
@@ -165,3 +214,51 @@ class TestCoordinatorTracking:
         await sel.async_select_option("15 min")
         sel._handle_coordinator_update()
         assert sel.current_option == "15 min"
+
+    async def test_soul_map_offers_four_levels_on_its_datapoint(self, hass):
+        soul = Device.from_map(SimpleNamespace(), device_map_path=str(ECAM610))
+        hint = SETTING_OPTION_MAPS["temperature"].datapoint_hint
+        assert [n for n in soul.settings_datapoints if hint in n] == [
+            "d281_mchn_sett_temp"
+        ]
+        assert hint in coordinator_mod._SETTINGS_HOT_HINTS
+        _, entities = await _setup(
+            hass,
+            get_settings=lambda **_: {"temperature": 3},
+            setting_options=soul.setting_options,
+        )
+        sel = _by_uid(entities, "entry1_setting_temperature")
+        assert sel.options == ["low", "medium", "high", "max"]
+        assert sel.current_option == "max"
+
+
+class TestSettingsHotHints:
+    def test_hints_come_from_the_exposed_settings(self):
+        exposed = {
+            SETTING_OPTION_MAPS[key].datapoint_hint for key, _ in SETTING_SELECTS
+        }
+        exposed |= {
+            SETTING_BIT_MAPS[key].datapoint_hint for key, *_ in SETTING_SWITCHES
+        }
+        assert coordinator_mod._SETTINGS_HOT_HINTS == exposed
+
+    def test_a_new_library_setting_does_not_change_the_polling(self):
+        extra = SimpleNamespace(datapoint_hint="_new_setting")
+        options = {**SETTING_OPTION_MAPS, "new_setting": extra}
+        bits = {**SETTING_BIT_MAPS, "new_bit": extra}
+        hints = coordinator_mod.settings_hot_hints(options, bits)
+        assert hints == coordinator_mod._SETTINGS_HOT_HINTS
+        assert "_new_setting" not in hints
+
+    async def test_refresh_evaluates_only_the_exposed_settings(self, hass):
+        calls = []
+
+        def _get_settings(**kwargs):
+            calls.append(kwargs)
+            return {}
+
+        coordinator, _ = await _setup(hass, get_settings=_get_settings)
+        coordinator._settings_fetched_at = None
+        await coordinator._async_fetch_settings()
+        assert calls[-1]["keys"] == {key for key, _ in SETTING_SELECTS}
+        assert calls[-1]["hints"] == coordinator_mod._SETTINGS_HOT_HINTS

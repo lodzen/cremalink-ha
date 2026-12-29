@@ -1,9 +1,9 @@
 # CI: pytest on real Home Assistant, ruff lint + format check, ty type check.
 # cremalink comes from source — the lodzen/cremalink repo, same-named branch
-# when it exists there, else its default branch — so the suite exercises the
-# library under development, never a PyPI release. It is cloned into
-# $RUNNER_TEMP, outside this repo's tree: cremalink's own CI lints and
-# type-checks it, so nothing here may scan it.
+# when it exists there, else the PR target branch, else its default branch —
+# so the suite exercises the library under development, never a PyPI release.
+# It is cloned into $RUNNER_TEMP, outside this repo's tree: cremalink's own CI
+# lints and type-checks it, so nothing here may scan it.
 name: CI
 permissions:
   contents: read
@@ -23,10 +23,14 @@ jobs:
       with:
         python-version: "3.14"
     - name: Clone cremalink source
+      env:
+        SOURCE_BRANCH: ${{ github.head_ref || github.ref_name }}
+        TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
       run: |
-        BRANCH="${{ github.head_ref || github.ref_name }}"
-        if git ls-remote --exit-code --heads https://github.com/lodzen/cremalink.git "$BRANCH" >/dev/null 2>&1; then
-          git clone --depth 1 --branch "$BRANCH" https://github.com/lodzen/cremalink.git "$RUNNER_TEMP/cremalink"
+        if git ls-remote --exit-code --heads https://github.com/lodzen/cremalink.git "$SOURCE_BRANCH" >/dev/null 2>&1; then
+          git clone --depth 1 --branch "$SOURCE_BRANCH" https://github.com/lodzen/cremalink.git "$RUNNER_TEMP/cremalink"
+        elif git ls-remote --exit-code --heads https://github.com/lodzen/cremalink.git "$TARGET_BRANCH" >/dev/null 2>&1; then
+          git clone --depth 1 --branch "$TARGET_BRANCH" https://github.com/lodzen/cremalink.git "$RUNNER_TEMP/cremalink"
         else
           git clone --depth 1 https://github.com/lodzen/cremalink.git "$RUNNER_TEMP/cremalink"
         fi
@@ -48,10 +52,14 @@ jobs:
       with:
         python-version: "3.14"
     - name: Clone cremalink source
+      env:
+        SOURCE_BRANCH: ${{ github.head_ref || github.ref_name }}
+        TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
       run: |
-        BRANCH="${{ github.head_ref || github.ref_name }}"
-        if git ls-remote --exit-code --heads https://github.com/lodzen/cremalink.git "$BRANCH" >/dev/null 2>&1; then
-          git clone --depth 1 --branch "$BRANCH" https://github.com/lodzen/cremalink.git "$RUNNER_TEMP/cremalink"
+        if git ls-remote --exit-code --heads https://github.com/lodzen/cremalink.git "$SOURCE_BRANCH" >/dev/null 2>&1; then
+          git clone --depth 1 --branch "$SOURCE_BRANCH" https://github.com/lodzen/cremalink.git "$RUNNER_TEMP/cremalink"
+        elif git ls-remote --exit-code --heads https://github.com/lodzen/cremalink.git "$TARGET_BRANCH" >/dev/null 2>&1; then
+          git clone --depth 1 --branch "$TARGET_BRANCH" https://github.com/lodzen/cremalink.git "$RUNNER_TEMP/cremalink"
         else
           git clone --depth 1 https://github.com/lodzen/cremalink.git "$RUNNER_TEMP/cremalink"
         fi

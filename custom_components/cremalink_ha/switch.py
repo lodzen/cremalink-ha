@@ -23,6 +23,7 @@ from .const import (
     DOMAIN,
     NOT_BREWING_STATUSES,
     NOT_READY_STATUSES,
+    SETTING_SWITCHES,
     STANDBY_STATUSES,
     device_info,
 )
@@ -38,13 +39,6 @@ POWER_PENDING_SECONDS = 240
 BREW_PENDING_SECONDS = 60
 
 _LOGGER = logging.getLogger(__name__)
-
-#: Bit-setting switch definitions: (setting key, translation-key suffix,
-#: icon). The suffix doubles as the unique-id tail.
-SETTING_SWITCHES = [
-    ("beep", "setting_beep", "mdi:vibrate"),
-    ("energy_saving", "setting_energy_saving", "mdi:leaf"),
-]
 
 
 async def async_setup_entry(hass, entry, async_add_entities):

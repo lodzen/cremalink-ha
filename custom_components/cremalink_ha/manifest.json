@@ -1,16 +1,16 @@
 {
   "domain": "cremalink_ha",
-  "name": "Cremalink for Home-Assistant",
+  "name": "Cremalink",
+  "categories": ["appliances_cleaning.cooking"],
   "codeowners": ["@lodzen", "@miditkl"],
-  "dependencies": [],
+  "config_flow": true,
+  "connectivity": ["cloud", "network"],
   "documentation": "https://github.com/lodzen/cremalink-ha",
   "integration_type": "hub",
   "iot_class": "local_polling",
-  "config_flow": true,
-  "requirements": [
-    "cremalink-lodzen==2.0.0.dev12"
-  ],
   "issue_tracker": "https://github.com/lodzen/cremalink-ha/issues",
-  "version": "v0.3.0b1",
-  "quality_scale": "bronze"
+  "requirements": [
+    "cremalink-lodzen==2.0.0.dev16"
+  ],
+  "version": "2.0.0.dev16"
 }
