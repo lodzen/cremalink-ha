@@ -121,7 +121,7 @@ class RecipeSession:
         index_length = getattr(self.params, "index_length", self.params.values.get(27))
         if index_length is None:
             return "unknown"
-        return "my_recipe" if index_length >= 4 else "standard"
+        return "my_recipe" if index_length == 4 else "standard"
 
     @property
     def savable_params(self) -> list[int]:

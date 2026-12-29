@@ -303,7 +303,7 @@ class CremalinkResetRecipeButton(CoordinatorEntity[CremalinkCoordinator], Button
     """Reset the selected standard recipe's machine-managed customization.
 
     The button is only offered while the loaded profile recipe is already
-    classified as ``My Recipe`` (``INDEX_LENGTH >= 4``). Pressing it calls
+    classified as ``My Recipe`` (``INDEX_LENGTH == 4``). Pressing it calls
     the library's guarded ``DELETE_BEVERAGE`` reset path and waits for the
     machine's descriptor-default republish; it never toggles a protocol
     flag directly. Custom recipes are not offered here because their

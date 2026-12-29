@@ -102,6 +102,17 @@ class TestRecipeKindSensor:
         )
         assert sensor.native_value == "my_recipe"
 
+        session.select(80)
+        session.params = RecipeParams(
+            profile_slot=1,
+            beverage_id=80,
+            values={1: 40, 2: 4, 27: 255},
+            source="profile",
+            bounds={1: (20, 40, 180), 2: (0, 4, 5), 27: (0, 1, 4)},
+        )
+        assert sensor.native_value == "standard"
+
+        session.select(1)
         session.params = RecipeParams(
             profile_slot=1,
             beverage_id=1,
