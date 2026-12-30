@@ -142,6 +142,7 @@ class CremalinkButton(CoordinatorEntity[CremalinkCoordinator], ButtonEntity):
                 raise HomeAssistantError("The machine is not ready; turn it on first.")
             if data.is_busy:
                 raise HomeAssistantError("The machine is busy; wait until it is ready.")
+        self.coordinator.note_activity()
         await self.hass.async_add_executor_job(self.device.do, self._cmd)
         await self.coordinator.async_request_refresh()
 

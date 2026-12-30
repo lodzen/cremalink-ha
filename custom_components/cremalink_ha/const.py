@@ -141,6 +141,12 @@ TRANSLATED_COMMANDS = frozenset(
 BUTTON_UNAVAILABLE_STATUSES = (STANDBY_STATUSES - {"going_to_sleep"}) | {"waking_up"}
 
 
+#: How long after the last use from Home Assistant the app-id registration is
+#: kept alive (cloud). The De'Longhi app cannot connect meanwhile, so it must
+#: not be kept for good.
+KEEP_ALIVE_AFTER_ACTIVITY_SECONDS = 10 * 60
+
+
 #: Machine settings Home Assistant exposes as entities. The coordinator polls
 #: only the datapoints behind these, so a setting the library adds changes
 #: nothing here until it is listed.
