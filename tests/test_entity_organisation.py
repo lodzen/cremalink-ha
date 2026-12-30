@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock
 
 import pytest
+from cremalink.domain.device import RecipeParams
 from cremalink.ecam.monitor_bits import ALARM_BITS, SWITCH_BITS
 from cremalink.ecam.profiles import ProfileSlot
 from cremalink.ecam.settings import SETTING_OPTION_MAPS
@@ -717,11 +718,13 @@ class TestRestartRestore:
             select_mod,
             FakeMonitorData(status_name="in_standby"),
             recipe_params=lambda bid, **_: loads.append(bid)
-            or type(
-                "P",
-                (),
-                {"beverage_id": bid, "profile_slot": 1, "source": "profile"},
-            )(),
+            or RecipeParams(
+                beverage_id=bid,
+                profile_slot=1,
+                values={1: 60},
+                bounds={1: (30, 40, 60)},
+                source="profile",
+            ),
         )
         select = _by_uid(entities, "entry1_recipe")
         select.async_get_last_extra_data = AsyncMock(
