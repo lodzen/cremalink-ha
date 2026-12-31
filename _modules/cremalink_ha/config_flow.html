@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cremalink_ha.config_flow &mdash; cremalink-ha 2.0.0 documentation</title>
+  <title>cremalink_ha.config_flow &mdash; cremalink-ha 2.0.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=51b770b3"></script>
+      <script src="../../_static/documentation_options.js?v=f5cff4aa"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -134,6 +134,21 @@
     <span class="k">if</span> <span class="ow">not</span> <span class="n">value</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">value</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">IPv4Address</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">strip</span><span class="p">()))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_move_token_file</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Move a temporary token file if it exists; return whether it moved."""</span>
+    <span class="k">if</span> <span class="n">source</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">source</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">target</span><span class="p">),</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">True</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_remove_file_if_exists</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Remove a temporary file when a failed flow created one."""</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="get_available_maps">
@@ -370,6 +385,12 @@
         <span class="k">if</span> <span class="n">support</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"local"</span><span class="p">):</span>
             <span class="n">lan</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">hass</span><span class="o">.</span><span class="n">async_add_executor_job</span><span class="p">(</span><span class="n">_fetch_lan</span><span class="p">)</span>
 
+        <span class="n">token_dir</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hass</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">TOKEN_DIR</span><span class="p">)</span>
+        <span class="n">final_token_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">token_dir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dsn</span><span class="si">}</span><span class="s2">.json"</span><span class="p">)</span>
+        <span class="n">token_file_moved</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">hass</span><span class="o">.</span><span class="n">async_add_executor_job</span><span class="p">(</span>
+            <span class="n">_move_token_file</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cloud_token_file</span><span class="p">,</span> <span class="n">final_token_path</span>
+        <span class="p">)</span>
+
         <span class="k">if</span> <span class="p">(</span>
             <span class="n">lan</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lan_enabled"</span><span class="p">)</span>
             <span class="ow">and</span> <span class="n">lan</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lan_ip"</span><span class="p">)</span>
@@ -389,16 +410,9 @@
             <span class="c1"># catalogue can be seeded from one cloud request like the app</span>
             <span class="c1"># does (research.md R11); the local connection itself never</span>
             <span class="c1"># uses it, and a missing/expired token only costs the optimisation.</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cloud_token_file</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_cloud_token_file</span><span class="p">):</span>
-                <span class="n">token_dir</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hass</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">TOKEN_DIR</span><span class="p">)</span>
-                <span class="n">final_token_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">token_dir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dsn</span><span class="si">}</span><span class="s2">.json"</span><span class="p">)</span>
-                <span class="n">os</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_cloud_token_file</span><span class="p">,</span> <span class="n">final_token_path</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">token_file_moved</span><span class="p">:</span>
                 <span class="n">data</span><span class="p">[</span><span class="n">CONF_TOKEN_FILE</span><span class="p">]</span> <span class="o">=</span> <span class="n">final_token_path</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">token_dir</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hass</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">TOKEN_DIR</span><span class="p">)</span>
-            <span class="n">final_token_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">token_dir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dsn</span><span class="si">}</span><span class="s2">.json"</span><span class="p">)</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cloud_token_file</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_cloud_token_file</span><span class="p">):</span>
-                <span class="n">os</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_cloud_token_file</span><span class="p">,</span> <span class="n">final_token_path</span><span class="p">)</span>
             <span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
                 <span class="n">CONF_CONNECTION_TYPE</span><span class="p">:</span> <span class="n">CONNECTION_CLOUD</span><span class="p">,</span>
                 <span class="n">DEVICE_NAME</span><span class="p">:</span> <span class="n">device_name</span><span class="p">,</span>
@@ -549,16 +563,13 @@
         <span class="k">if</span> <span class="n">user_input</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">refresh_token</span> <span class="o">=</span> <span class="n">user_input</span><span class="p">[</span><span class="n">CONF_REFRESH_TOKEN</span><span class="p">]</span>
 
-            <span class="c1"># Ensure token directory exists</span>
             <span class="n">token_dir</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hass</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">TOKEN_DIR</span><span class="p">)</span>
-            <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">token_dir</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-
-            <span class="c1"># Create a temporary token file</span>
             <span class="n">temp_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">token_dir</span><span class="p">,</span> <span class="s2">"temp_token.json"</span><span class="p">)</span>
 
             <span class="k">try</span><span class="p">:</span>
 
                 <span class="k">def</span><span class="w"> </span><span class="nf">_auth_and_fetch</span><span class="p">():</span>
+                    <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">token_dir</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
                     <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">temp_file</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
                         <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">({</span><span class="s2">"refresh_token"</span><span class="p">:</span> <span class="n">refresh_token</span><span class="p">},</span> <span class="n">f</span><span class="p">)</span>
 
@@ -584,8 +595,9 @@
                 <span class="p">)</span>
                 <span class="n">errors</span><span class="p">[</span><span class="s2">"base"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"auth_failed"</span>
                 <span class="c1"># Clean up if failed</span>
-                <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">temp_file</span><span class="p">):</span>
-                    <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">temp_file</span><span class="p">)</span>
+                <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">hass</span><span class="o">.</span><span class="n">async_add_executor_job</span><span class="p">(</span>
+                    <span class="n">_remove_file_if_exists</span><span class="p">,</span> <span class="n">temp_file</span>
+                <span class="p">)</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">async_show_form</span><span class="p">(</span>
             <span class="n">step_id</span><span class="o">=</span><span class="s2">"cloud_auth"</span><span class="p">,</span>
@@ -623,8 +635,9 @@
             <span class="n">token_dir</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hass</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">TOKEN_DIR</span><span class="p">)</span>
             <span class="n">final_token_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">token_dir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dsn</span><span class="si">}</span><span class="s2">.json"</span><span class="p">)</span>
 
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_temp_token_file</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_temp_token_file</span><span class="p">):</span>
-                <span class="n">os</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_temp_token_file</span><span class="p">,</span> <span class="n">final_token_path</span><span class="p">)</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">hass</span><span class="o">.</span><span class="n">async_add_executor_job</span><span class="p">(</span>
+                <span class="n">_move_token_file</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_temp_token_file</span><span class="p">,</span> <span class="n">final_token_path</span>
+            <span class="p">)</span>
 
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_selected_map</span> <span class="ow">and</span> <span class="n">CONF_DEVICE_MAP</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">user_input</span><span class="p">:</span>
                 <span class="n">user_input</span><span class="p">[</span><span class="n">CONF_DEVICE_MAP</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_selected_map</span>
