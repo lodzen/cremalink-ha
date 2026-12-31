@@ -58,6 +58,21 @@ def _normalize_advertised_ip(value: str | None) -> str | None:
     return str(IPv4Address(value.strip()))
 
 
+def _move_token_file(source: str | None, target: str) -> bool:
+    """Move a temporary token file if it exists; return whether it moved."""
+    if source is None or not os.path.exists(source):
+        return False
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    os.rename(source, target)
+    return True
+
+
+def _remove_file_if_exists(path: str) -> None:
+    """Remove a temporary file when a failed flow created one."""
+    if os.path.exists(path):
+        os.remove(path)
+
+
 def get_available_maps(hass: HomeAssistant) -> dict[str, str]:
     """Retrieve available device maps, including custom ones.
 
@@ -275,6 +290,12 @@ class CremalinkConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if support.get("local"):
             lan = await self.hass.async_add_executor_job(_fetch_lan)
 
+        token_dir = self.hass.config.path(TOKEN_DIR)
+        final_token_path = os.path.join(token_dir, f"{dsn}.json")
+        token_file_moved = await self.hass.async_add_executor_job(
+            _move_token_file, self._cloud_token_file, final_token_path
+        )
+
         if (
             lan.get("lan_enabled")
             and lan.get("lan_ip")
@@ -294,16 +315,9 @@ class CremalinkConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             # catalogue can be seeded from one cloud request like the app
             # does (research.md R11); the local connection itself never
             # uses it, and a missing/expired token only costs the optimisation.
-            if self._cloud_token_file and os.path.exists(self._cloud_token_file):
-                token_dir = self.hass.config.path(TOKEN_DIR)
-                final_token_path = os.path.join(token_dir, f"{dsn}.json")
-                os.rename(self._cloud_token_file, final_token_path)
+            if token_file_moved:
                 data[CONF_TOKEN_FILE] = final_token_path
         else:
-            token_dir = self.hass.config.path(TOKEN_DIR)
-            final_token_path = os.path.join(token_dir, f"{dsn}.json")
-            if self._cloud_token_file and os.path.exists(self._cloud_token_file):
-                os.rename(self._cloud_token_file, final_token_path)
             data = {
                 CONF_CONNECTION_TYPE: CONNECTION_CLOUD,
                 DEVICE_NAME: device_name,
@@ -443,16 +457,13 @@ class CremalinkConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             refresh_token = user_input[CONF_REFRESH_TOKEN]
 
-            # Ensure token directory exists
             token_dir = self.hass.config.path(TOKEN_DIR)
-            os.makedirs(token_dir, exist_ok=True)
-
-            # Create a temporary token file
             temp_file = os.path.join(token_dir, "temp_token.json")
 
             try:
 
                 def _auth_and_fetch():
+                    os.makedirs(token_dir, exist_ok=True)
                     with open(temp_file, "w") as f:
                         json.dump({"refresh_token": refresh_token}, f)
 
@@ -478,8 +489,9 @@ class CremalinkConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 )
                 errors["base"] = "auth_failed"
                 # Clean up if failed
-                if os.path.exists(temp_file):
-                    os.remove(temp_file)
+                await self.hass.async_add_executor_job(
+                    _remove_file_if_exists, temp_file
+                )
 
         return self.async_show_form(
             step_id="cloud_auth",
@@ -514,8 +526,9 @@ class CremalinkConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             token_dir = self.hass.config.path(TOKEN_DIR)
             final_token_path = os.path.join(token_dir, f"{dsn}.json")
 
-            if self._temp_token_file and os.path.exists(self._temp_token_file):
-                os.rename(self._temp_token_file, final_token_path)
+            await self.hass.async_add_executor_job(
+                _move_token_file, self._temp_token_file, final_token_path
+            )
 
             if self._selected_map and CONF_DEVICE_MAP not in user_input:
                 user_input[CONF_DEVICE_MAP] = self._selected_map

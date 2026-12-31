@@ -7,6 +7,7 @@ discovery -> local connection), and US4 (graceful cloud-only fallback).
 
 import json
 import os
+import threading
 
 import pytest
 from custom_components.cremalink_ha import config_flow as cf_mod
@@ -21,10 +22,13 @@ from custom_components.cremalink_ha.const import (
     CONF_DSN,
     CONF_EMAIL,
     CONF_PASSWORD,
+    CONF_REFRESH_TOKEN,
     CONF_TOKEN_FILE,
     CONNECTION_CLOUD,
     CONNECTION_LOCAL,
+    DEVICE_NAME,
     DOMAIN,
+    TOKEN_DIR,
 )
 
 from tests.helpers import make_entry
@@ -100,6 +104,105 @@ def _patch_cloud(monkeypatch):
         "status": None,
     }
     yield
+
+
+def _record_token_file_io(monkeypatch):
+    """Record the thread of each token-file operation."""
+    calls = []
+    loop_thread = threading.get_ident()
+
+    def recording(func_name, func):
+        def wrapper(*args, **kwargs):
+            paths = [
+                os.fspath(arg) for arg in args if isinstance(arg, (str, os.PathLike))
+            ]
+            if any(TOKEN_DIR in path for path in paths):
+                calls.append((func_name, threading.get_ident()))
+            return func(*args, **kwargs)
+
+        return wrapper
+
+    monkeypatch.setattr(os, "makedirs", recording("makedirs", os.makedirs))
+    monkeypatch.setattr(os, "rename", recording("rename", os.rename))
+    monkeypatch.setattr(os, "remove", recording("remove", os.remove))
+    monkeypatch.setattr(os.path, "exists", recording("exists", os.path.exists))
+    return calls, loop_thread
+
+
+def _assert_token_file_io_off_event_loop(calls, loop_thread):
+    assert calls
+    assert all(thread != loop_thread for _name, thread in calls)
+
+
+class TestCloudTokenFileIO:
+    @pytest.mark.parametrize("lan_enabled", [False, True])
+    async def test_cloud_completion_token_file_io_runs_off_event_loop(
+        self, hass, monkeypatch, lan_enabled
+    ):
+        """Cloud-assisted completion never does token-file I/O on the loop."""
+        calls, loop_thread = _record_token_file_io(monkeypatch)
+        _FakeClient.raw_devices = ["DSN1"]
+        _FakeClient.coffee_devices = [
+            {"dsn": "DSN1", "product_name": "PrimaDonna", "oem_model": "DL-pd-soul"}
+        ]
+        _FakeClient.lan_config = {
+            "lan_enabled": lan_enabled,
+            "lanip_key": "KEY123" if lan_enabled else None,
+            "lan_ip": "192.168.1.5" if lan_enabled else None,
+            "status": "Online" if lan_enabled else None,
+        }
+        monkeypatch.setattr(cf_mod, "detect_model_id", lambda *a, **k: "ECAM452")
+
+        flow = _make_flow(hass)
+        result = await flow.async_step_user(
+            {"email": "a@b.com", "password": "pw", "manual_setup": False}
+        )
+
+        observed = list(calls)
+        assert result["type"] == "create_entry"
+        _assert_token_file_io_off_event_loop(observed, loop_thread)
+        token_file = result["data"][CONF_TOKEN_FILE]
+        if os.path.exists(token_file):
+            os.remove(token_file)
+
+    async def test_manual_cloud_token_file_io_runs_off_event_loop(
+        self, hass, monkeypatch
+    ):
+        """Manual cloud setup moves the token outside the event loop."""
+        calls, loop_thread = _record_token_file_io(monkeypatch)
+        _FakeClient.raw_devices = ["DSN1"]
+
+        flow = _make_flow(hass)
+        await flow.async_step_manual({CONF_DEVICE_MAP: "ECAM452"})
+        result = await flow.async_step_cloud_auth({CONF_REFRESH_TOKEN: "refresh"})
+        assert result["step_id"] == "cloud_device"
+        result = await flow.async_step_cloud_device(
+            {CONF_DSN: "DSN1", DEVICE_NAME: "DSN1"}
+        )
+
+        observed = list(calls)
+        assert result["type"] == "create_entry"
+        _assert_token_file_io_off_event_loop(observed, loop_thread)
+        token_file = result["data"][CONF_TOKEN_FILE]
+        if os.path.exists(token_file):
+            os.remove(token_file)
+
+    async def test_cloud_auth_failure_cleanup_runs_off_event_loop(
+        self, hass, monkeypatch
+    ):
+        """Failed cloud authentication removes the token outside the loop."""
+        calls, loop_thread = _record_token_file_io(monkeypatch)
+
+        def _raise_os_error(self):
+            raise OSError("cloud unavailable")
+
+        monkeypatch.setattr(_FakeClient, "get_devices", _raise_os_error)
+        flow = _make_flow(hass)
+        result = await flow.async_step_cloud_auth({CONF_REFRESH_TOKEN: "refresh"})
+
+        observed = list(calls)
+        assert result["errors"]["base"] == "auth_failed"
+        _assert_token_file_io_off_event_loop(observed, loop_thread)
 
 
 class TestCloudLoginStep:
