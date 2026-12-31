@@ -12,7 +12,13 @@ from cremalink.ecam.settings import SETTING_BIT_MAPS, SETTING_OPTION_MAPS
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import DOMAIN, SETTING_SELECTS, SETTING_SWITCHES, STANDBY_STATUSES
+from .const import (
+    DOMAIN,
+    KEEP_ALIVE_AFTER_ACTIVITY_SECONDS,
+    SETTING_SELECTS,
+    SETTING_SWITCHES,
+    STANDBY_STATUSES,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -124,6 +130,17 @@ class CremalinkCoordinator(DataUpdateCoordinator[MonitorView]):
         # Profile/settings/statistics run in one background task so a slow
         # cloud round never holds back the monitor update (§14.12).
         self._slow_lanes_task: asyncio.Task | None = None
+        #: monotonic deadline until which the app-id registration is kept
+        #: alive; every use of the machine from HA moves it (`note_activity`).
+        self._keep_alive_until: float | None = None
+
+    def note_activity(self) -> None:
+        """Someone uses the machine from HA: keep the registration alive.
+
+        Called for commands and for choosing or adjusting a drink, so the
+        machine is already registered when the brew command follows.
+        """
+        self._keep_alive_until = time.monotonic() + KEEP_ALIVE_AFTER_ACTIVITY_SECONDS
 
     def _schedule_slow_lanes(self) -> None:
         """Start the slow lanes unless a previous round is still running."""
@@ -134,7 +151,14 @@ class CremalinkCoordinator(DataUpdateCoordinator[MonitorView]):
         )
 
     async def _async_slow_lanes(self) -> None:
-        """Profile read-back, settings and statistics, then notify entities."""
+        """Registration, profile, settings and statistics, then notify entities."""
+        if (
+            self._keep_alive_until is not None
+            and time.monotonic() < self._keep_alive_until
+        ):
+            # Paces itself, only logs errors and does nothing on machines
+            # without an app-id registration.
+            await self.hass.async_add_executor_job(self.device.keep_registration_alive)
         refresh_profile = getattr(self.device, "refresh_current_profile", None)
         if refresh_profile is not None:
             try:

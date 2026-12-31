@@ -100,6 +100,7 @@ def make_device(**overrides):
         catalog_datapoints=overrides.get("catalog_datapoints", []),
         bean_systems=overrides.get("bean_systems", list),
         select_bean_system=overrides.get("select_bean_system", lambda slot: True),
+        keep_registration_alive=overrides.get("keep_registration_alive", lambda: None),
     )
     return device
 

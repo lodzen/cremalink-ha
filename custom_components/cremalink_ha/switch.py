@@ -126,6 +126,7 @@ class CremalinkPowerSwitch(CoordinatorEntity[CremalinkCoordinator], SwitchEntity
         return super().available
 
     async def _async_power(self, command: str, target: bool) -> None:
+        self.coordinator.note_activity()
         try:
             await self.hass.async_add_executor_job(self.device.do, command)
         except (OSError, TimeoutError, RuntimeError, ValueError) as err:
@@ -248,6 +249,7 @@ class CremalinkSettingSwitch(
 
     async def _async_set(self, on):
         """Write the flag, showing the requested value until confirmed."""
+        self.coordinator.note_activity()
         self._pending = on
         self.async_write_ha_state()
         try:
@@ -366,6 +368,7 @@ class CremalinkBrewSwitch(CoordinatorEntity[CremalinkCoordinator], SwitchEntity)
                 "Recipe parameters are not loaded yet for the selected "
                 "recipe/profile — wait for them to appear, then brew."
             )
+        self.coordinator.note_activity()
         await self.hass.async_add_executor_job(
             partial(
                 self.device.brew,
@@ -379,6 +382,7 @@ class CremalinkBrewSwitch(CoordinatorEntity[CremalinkCoordinator], SwitchEntity)
         await self.coordinator.async_request_refresh()
 
     async def async_turn_off(self, **kwargs):
+        self.coordinator.note_activity()
         await self.hass.async_add_executor_job(self.device.do, "stop")
         self._pending = (False, time.monotonic() + BREW_PENDING_SECONDS)
         self.async_write_ha_state()

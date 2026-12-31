@@ -99,6 +99,12 @@ integration exposes:
 - **Settings switches** (device *Configuration* section): beep tone and
   energy saving — boolean flags merged into the shared user-config
   parameter via session-gated `0x90` writes with read-back confirmation.
+- **Connection to the machine** (cloud machines with an app-id
+  registration, e.g. the ECAM452): Home Assistant renews its registration
+  for 10 minutes after a command or after choosing or adjusting a drink,
+  as long as the machine is on. The machine then drops it about 5 minutes
+  later, and the De'Longhi app can connect again. The first command after
+  a longer break registers first and can take up to about half a minute.
 - **Recipe select + Brew switch**: the single brew surface. Pick any
   machine-catalogued drink in the *Recipe* select — including Bean
   Adapt drinks (e.g. *Espresso Soul*), which brew with the bean
