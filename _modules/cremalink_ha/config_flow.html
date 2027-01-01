@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cremalink_ha.config_flow &mdash; cremalink-ha 2.0.1 documentation</title>
+  <title>cremalink_ha.config_flow &mdash; cremalink-ha 2.0.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=f5cff4aa"></script>
+      <script src="../../_static/documentation_options.js?v=c2377ec0"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -100,6 +100,11 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.config_entries</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigEntry</span><span class="p">,</span> <span class="n">OptionsFlow</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">HomeAssistant</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">issue_registry</span> <span class="k">as</span> <span class="n">ir</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.helpers.selector</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">TextSelector</span><span class="p">,</span>
+    <span class="n">TextSelectorConfig</span><span class="p">,</span>
+    <span class="n">TextSelectorType</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">cremalink</span><span class="w"> </span><span class="kn">import</span> <span class="n">Client</span><span class="p">,</span> <span class="n">log_event</span>
 
@@ -127,6 +132,8 @@
 <span class="p">)</span>
 
 <span class="n">_LOGGER</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="n">PASSWORD_SELECTOR</span> <span class="o">=</span> <span class="n">TextSelector</span><span class="p">(</span><span class="n">TextSelectorConfig</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="n">TextSelectorType</span><span class="o">.</span><span class="n">PASSWORD</span><span class="p">))</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_normalize_advertised_ip</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
@@ -282,7 +289,7 @@
             <span class="n">data_schema</span><span class="o">=</span><span class="n">vol</span><span class="o">.</span><span class="n">Schema</span><span class="p">(</span>
                 <span class="p">{</span>
                     <span class="n">vol</span><span class="o">.</span><span class="n">Optional</span><span class="p">(</span><span class="n">CONF_EMAIL</span><span class="p">):</span> <span class="nb">str</span><span class="p">,</span>
-                    <span class="n">vol</span><span class="o">.</span><span class="n">Optional</span><span class="p">(</span><span class="n">CONF_PASSWORD</span><span class="p">):</span> <span class="nb">str</span><span class="p">,</span>
+                    <span class="n">vol</span><span class="o">.</span><span class="n">Optional</span><span class="p">(</span><span class="n">CONF_PASSWORD</span><span class="p">):</span> <span class="n">PASSWORD_SELECTOR</span><span class="p">,</span>
                     <span class="n">vol</span><span class="o">.</span><span class="n">Optional</span><span class="p">(</span><span class="n">CONF_MANUAL_SETUP</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span> <span class="nb">bool</span><span class="p">,</span>
                 <span class="p">}</span>
             <span class="p">),</span>
@@ -504,7 +511,7 @@
         <span class="n">schema</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">vol</span><span class="o">.</span><span class="n">Required</span><span class="p">(</span><span class="n">DEVICE_NAME</span><span class="p">):</span> <span class="nb">str</span><span class="p">,</span>
             <span class="n">vol</span><span class="o">.</span><span class="n">Required</span><span class="p">(</span><span class="n">CONF_DSN</span><span class="p">):</span> <span class="nb">str</span><span class="p">,</span>
-            <span class="n">vol</span><span class="o">.</span><span class="n">Required</span><span class="p">(</span><span class="n">CONF_LAN_KEY</span><span class="p">):</span> <span class="nb">str</span><span class="p">,</span>
+            <span class="n">vol</span><span class="o">.</span><span class="n">Required</span><span class="p">(</span><span class="n">CONF_LAN_KEY</span><span class="p">):</span> <span class="n">PASSWORD_SELECTOR</span><span class="p">,</span>
             <span class="n">vol</span><span class="o">.</span><span class="n">Required</span><span class="p">(</span><span class="n">CONF_DEVICE_IP</span><span class="p">):</span> <span class="nb">str</span><span class="p">,</span>
             <span class="n">vol</span><span class="o">.</span><span class="n">Optional</span><span class="p">(</span><span class="n">CONF_ADVERTISED_IP</span><span class="p">):</span> <span class="nb">str</span><span class="p">,</span>
         <span class="p">}</span>
@@ -603,7 +610,7 @@
             <span class="n">step_id</span><span class="o">=</span><span class="s2">"cloud_auth"</span><span class="p">,</span>
             <span class="n">data_schema</span><span class="o">=</span><span class="n">vol</span><span class="o">.</span><span class="n">Schema</span><span class="p">(</span>
                 <span class="p">{</span>
-                    <span class="n">vol</span><span class="o">.</span><span class="n">Required</span><span class="p">(</span><span class="n">CONF_REFRESH_TOKEN</span><span class="p">):</span> <span class="nb">str</span><span class="p">,</span>
+                    <span class="n">vol</span><span class="o">.</span><span class="n">Required</span><span class="p">(</span><span class="n">CONF_REFRESH_TOKEN</span><span class="p">):</span> <span class="n">PASSWORD_SELECTOR</span><span class="p">,</span>
                 <span class="p">}</span>
             <span class="p">),</span>
             <span class="n">errors</span><span class="o">=</span><span class="n">errors</span><span class="p">,</span>
@@ -795,7 +802,7 @@
                         <span class="n">CONF_ADVERTISED_IP</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">current_advertised_ip</span>
                     <span class="p">):</span> <span class="nb">str</span><span class="p">,</span>
                     <span class="n">vol</span><span class="o">.</span><span class="n">Optional</span><span class="p">(</span><span class="n">CONF_EMAIL</span><span class="p">):</span> <span class="nb">str</span><span class="p">,</span>
-                    <span class="n">vol</span><span class="o">.</span><span class="n">Optional</span><span class="p">(</span><span class="n">CONF_PASSWORD</span><span class="p">):</span> <span class="nb">str</span><span class="p">,</span>
+                    <span class="n">vol</span><span class="o">.</span><span class="n">Optional</span><span class="p">(</span><span class="n">CONF_PASSWORD</span><span class="p">):</span> <span class="n">PASSWORD_SELECTOR</span><span class="p">,</span>
                 <span class="p">}</span>
             <span class="p">),</span>
             <span class="n">errors</span><span class="o">=</span><span class="n">errors</span><span class="p">,</span>

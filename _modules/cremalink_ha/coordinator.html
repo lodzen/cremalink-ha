@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cremalink_ha.coordinator &mdash; cremalink-ha 2.0.1 documentation</title>
+  <title>cremalink_ha.coordinator &mdash; cremalink-ha 2.0.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=f5cff4aa"></script>
+      <script src="../../_static/documentation_options.js?v=c2377ec0"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -90,7 +90,13 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">HomeAssistant</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.helpers.update_coordinator</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataUpdateCoordinator</span><span class="p">,</span> <span class="n">UpdateFailed</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.const</span><span class="w"> </span><span class="kn">import</span> <span class="n">DOMAIN</span><span class="p">,</span> <span class="n">SETTING_SELECTS</span><span class="p">,</span> <span class="n">SETTING_SWITCHES</span><span class="p">,</span> <span class="n">STANDBY_STATUSES</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.const</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">DOMAIN</span><span class="p">,</span>
+    <span class="n">KEEP_ALIVE_AFTER_ACTIVITY_SECONDS</span><span class="p">,</span>
+    <span class="n">SETTING_SELECTS</span><span class="p">,</span>
+    <span class="n">SETTING_SWITCHES</span><span class="p">,</span>
+    <span class="n">STANDBY_STATUSES</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">_LOGGER</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
@@ -207,6 +213,20 @@
         <span class="c1"># Profile/settings/statistics run in one background task so a slow</span>
         <span class="c1"># cloud round never holds back the monitor update (§14.12).</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_slow_lanes_task</span><span class="p">:</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Task</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="c1">#: monotonic deadline until which the app-id registration is kept</span>
+        <span class="c1">#: alive; every use of the machine from HA moves it (`note_activity`).</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_keep_alive_until</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="CremalinkCoordinator.note_activity">
+<a class="viewcode-back" href="../../api/cremalink_ha.coordinator.html#cremalink_ha.coordinator.CremalinkCoordinator.note_activity">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">note_activity</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Someone uses the machine from HA: keep the registration alive.</span>
+
+<span class="sd">        Called for commands and for choosing or adjusting a drink, so the</span>
+<span class="sd">        machine is already registered when the brew command follows.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_keep_alive_until</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">+</span> <span class="n">KEEP_ALIVE_AFTER_ACTIVITY_SECONDS</span></div>
+
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_schedule_slow_lanes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Start the slow lanes unless a previous round is still running."""</span>
@@ -217,7 +237,14 @@
         <span class="p">)</span>
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_async_slow_lanes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Profile read-back, settings and statistics, then notify entities."""</span>
+<span class="w">        </span><span class="sd">"""Registration, profile, settings and statistics, then notify entities."""</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_keep_alive_until</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="ow">and</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keep_alive_until</span>
+        <span class="p">):</span>
+            <span class="c1"># Paces itself, only logs errors and does nothing on machines</span>
+            <span class="c1"># without an app-id registration.</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">hass</span><span class="o">.</span><span class="n">async_add_executor_job</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">keep_registration_alive</span><span class="p">)</span>
         <span class="n">refresh_profile</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="s2">"refresh_current_profile"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">refresh_profile</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">try</span><span class="p">:</span>

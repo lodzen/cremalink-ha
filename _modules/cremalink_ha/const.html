@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cremalink_ha.const &mdash; cremalink-ha 2.0.1 documentation</title>
+  <title>cremalink_ha.const &mdash; cremalink-ha 2.0.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=f5cff4aa"></script>
+      <script src="../../_static/documentation_options.js?v=c2377ec0"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -223,6 +223,12 @@
 <span class="c1">#: ``going_to_sleep`` is deliberately absent — the transition into standby</span>
 <span class="c1">#: must not grey the buttons out, only reaching standby does.</span>
 <span class="n">BUTTON_UNAVAILABLE_STATUSES</span> <span class="o">=</span> <span class="p">(</span><span class="n">STANDBY_STATUSES</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"going_to_sleep"</span><span class="p">})</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"waking_up"</span><span class="p">}</span>
+
+
+<span class="c1">#: How long after the last use from Home Assistant the app-id registration is</span>
+<span class="c1">#: kept alive (cloud). The De'Longhi app cannot connect meanwhile, so it must</span>
+<span class="c1">#: not be kept for good.</span>
+<span class="n">KEEP_ALIVE_AFTER_ACTIVITY_SECONDS</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">*</span> <span class="mi">60</span>
 
 
 <span class="c1">#: Machine settings Home Assistant exposes as entities. The coordinator polls</span>
