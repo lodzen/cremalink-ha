@@ -607,8 +607,9 @@ class CremalinkBeanSelect(_BaseSelect, RestoreEntity):
     bean names from the ``d25X`` blobs (``Device.bean_systems``).
 
     Selecting sends the real selection frame ``0xB9``
-    (``device.select_bean_system``) — a session-gated write on §13's
-    untested list, so the entity is gated on readiness like the profile
+    (``device.select_bean_system``) — a session-gated write live-verified
+    on a PrimaDonna Soul ECAM610 (protocol.md §11, 2027-01-01), so the
+    entity is gated on readiness like the profile
     select. ``current_option`` always reflects the machine's flagged
     bean, never a locally remembered choice. The options+selection are
     persisted: standby blocks ``d25X`` re-reads, so a restart would

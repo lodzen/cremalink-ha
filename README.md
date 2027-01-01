@@ -93,8 +93,9 @@ integration exposes:
 - **Bean System select** (BeanAdapt machines only): lists the configured
   bean systems by the names you assigned on the machine (read from the
   `d25x` bean blobs). Changing it sends the session-gated `0xB9` select
-  frame — protocol-derived and not yet live-verified, so it is gated on
-  machine readiness like the profile select. Bean names themselves are
+  frame, live-verified on a PrimaDonna Soul ECAM610 (firmware
+  `Millcore_demo 2.0.0`) by switching between two configured BeanAdapt
+  systems and restoring the original selection. Bean names themselves are
   read-only: the `0xBB` name write is not implemented.
 - **Settings switches** (device *Configuration* section): beep tone and
   energy saving — boolean flags merged into the shared user-config

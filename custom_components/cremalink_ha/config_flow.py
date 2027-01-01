@@ -22,6 +22,11 @@ from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry, OptionsFlow
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from cremalink import Client, log_event
 
@@ -49,6 +54,8 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 
 def _normalize_advertised_ip(value: str | None) -> str | None:
@@ -194,7 +201,7 @@ class CremalinkConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             data_schema=vol.Schema(
                 {
                     vol.Optional(CONF_EMAIL): str,
-                    vol.Optional(CONF_PASSWORD): str,
+                    vol.Optional(CONF_PASSWORD): PASSWORD_SELECTOR,
                     vol.Optional(CONF_MANUAL_SETUP, default=False): bool,
                 }
             ),
@@ -401,7 +408,7 @@ class CremalinkConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         schema = {
             vol.Required(DEVICE_NAME): str,
             vol.Required(CONF_DSN): str,
-            vol.Required(CONF_LAN_KEY): str,
+            vol.Required(CONF_LAN_KEY): PASSWORD_SELECTOR,
             vol.Required(CONF_DEVICE_IP): str,
             vol.Optional(CONF_ADVERTISED_IP): str,
         }
@@ -497,7 +504,7 @@ class CremalinkConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="cloud_auth",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_REFRESH_TOKEN): str,
+                    vol.Required(CONF_REFRESH_TOKEN): PASSWORD_SELECTOR,
                 }
             ),
             errors=errors,
@@ -674,7 +681,7 @@ class CremalinkOptionsFlow(OptionsFlow):
                         CONF_ADVERTISED_IP, default=current_advertised_ip
                     ): str,
                     vol.Optional(CONF_EMAIL): str,
-                    vol.Optional(CONF_PASSWORD): str,
+                    vol.Optional(CONF_PASSWORD): PASSWORD_SELECTOR,
                 }
             ),
             errors=errors,

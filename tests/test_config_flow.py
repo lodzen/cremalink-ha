@@ -21,6 +21,7 @@ from custom_components.cremalink_ha.const import (
     CONF_DEVICE_MAP,
     CONF_DSN,
     CONF_EMAIL,
+    CONF_LAN_KEY,
     CONF_PASSWORD,
     CONF_REFRESH_TOKEN,
     CONF_TOKEN_FILE,
@@ -30,6 +31,7 @@ from custom_components.cremalink_ha.const import (
     DOMAIN,
     TOKEN_DIR,
 )
+from homeassistant.helpers.selector import TextSelector, TextSelectorType
 
 from tests.helpers import make_entry
 
@@ -41,6 +43,17 @@ def _make_flow(hass) -> CremalinkConfigFlow:
     flow.handler = DOMAIN
     flow.context = {}
     return flow
+
+
+def _assert_password_selector(result, field):
+    """Assert that a form field renders as a password input."""
+    validator = next(
+        validator
+        for key, validator in result["data_schema"].schema.items()
+        if key.schema == field
+    )
+    assert isinstance(validator, TextSelector)
+    assert validator.config["type"] == TextSelectorType.PASSWORD.value
 
 
 class _FakeToken:
@@ -132,6 +145,40 @@ def _record_token_file_io(monkeypatch):
 def _assert_token_file_io_off_event_loop(calls, loop_thread):
     assert calls
     assert all(thread != loop_thread for _name, thread in calls)
+
+
+class TestPasswordSelectors:
+    """Secrets and keys must render as password inputs in every flow."""
+
+    async def test_user_password_uses_password_selector(self, hass):
+        result = await _make_flow(hass).async_step_user()
+
+        assert result["step_id"] == "user"
+        _assert_password_selector(result, CONF_PASSWORD)
+
+    async def test_manual_lan_key_uses_password_selector(self, hass):
+        result = await _make_flow(hass).async_step_device()
+
+        assert result["step_id"] == "device"
+        _assert_password_selector(result, CONF_LAN_KEY)
+
+    async def test_cloud_refresh_token_uses_password_selector(self, hass):
+        result = await _make_flow(hass).async_step_cloud_auth()
+
+        assert result["step_id"] == "cloud_auth"
+        _assert_password_selector(result, CONF_REFRESH_TOKEN)
+
+    async def test_options_password_uses_password_selector(self, hass):
+        entry = make_entry(data={CONF_CONNECTION_TYPE: CONNECTION_LOCAL})
+        entry.add_to_hass(hass)
+        flow = CremalinkOptionsFlow()
+        flow.hass = hass
+        flow.handler = entry.entry_id
+
+        result = await flow.async_step_init()
+
+        assert result["step_id"] == "init"
+        _assert_password_selector(result, CONF_PASSWORD)
 
 
 class TestCloudTokenFileIO:
