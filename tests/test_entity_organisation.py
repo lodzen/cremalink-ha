@@ -212,6 +212,36 @@ class TestDrinkPhaseSensor:
 
         assert "entry1_drink_phase" not in {e.unique_id for e in entities}
 
+    @pytest.mark.parametrize(
+        "last",
+        [("finished", {}), ("unknown", {"last_known_value": "finished"})],
+    )
+    async def test_an_earlier_phase_does_not_come_back_after_a_restart(
+        self, hass, last
+    ):
+        profile = MonitorProfile.from_dict(
+            {"drink_phases": {"7": {"11": "dispensing", "13": "finished"}}}
+        )
+        coordinator, entities = await _setup(
+            hass,
+            sensor_mod,
+            FakeMonitorData(status_name="ready", drink_phase=None),
+            monitor_profile=profile,
+        )
+        sensor = _by_uid(entities, "entry1_drink_phase")
+        sensor.async_get_last_state = AsyncMock(return_value=_Last(*last))
+        await sensor.async_added_to_hass()
+        assert sensor.native_value is None
+
+        # A finished drink leaves no last_known_value behind.
+        coordinator.data = FakeMonitorData(
+            status_name="ready", drink_phase="dispensing"
+        )
+        assert sensor.native_value == "dispensing"
+        coordinator.data = FakeMonitorData(status_name="ready", drink_phase=None)
+        assert sensor.native_value is None
+        assert sensor.extra_state_attributes is None
+
 
 class TestEntityCategories:
     async def test_setting_selects_are_config(self, hass):

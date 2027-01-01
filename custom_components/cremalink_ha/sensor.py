@@ -43,6 +43,10 @@ MONITOR_SENSORS = [
 #: instead (T044/FR-034).
 _STANDBY_RETAINED_KEYS = {"progress_percent", "accessory_name"}
 
+#: Fields that only mean something right now: they are empty between drinks,
+#: so an earlier value must not come back after a restart.
+_LIVE_ONLY_KEYS = {"drink_phase"}
+
 #: Cloud "counters" that are state readings, not lifetime counters.
 _NON_COUNTER_LOGICAL = {"descale_status", "water_hardness"}
 
@@ -230,6 +234,8 @@ class CremalinkSensor(_CremalinkEntityBase, SensorEntity, RestoreEntity):
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
+        if self._key in _LIVE_ONLY_KEYS:
+            return
         # Standby frames don't evaluate accessory/progress — seed the
         # standby cache so the last live reading survives a restart (US7).
         # The saved state is often "unknown" (standby already hid the
@@ -272,6 +278,8 @@ class CremalinkSensor(_CremalinkEntityBase, SensorEntity, RestoreEntity):
     def native_value(self):
         """Return the value of the sensor."""
         value = getattr(self.coordinator.data, self._key, None)
+        if self._key in _LIVE_ONLY_KEYS:
+            return value
         if self._key in _STANDBY_RETAINED_KEYS and self._machine_in_standby():
             # The machine stops evaluating accessory/progress in standby —
             # keep the last live reading instead of reporting stale bytes.
