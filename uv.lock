@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.13.2"
 resolution-markers = [
     "python_full_version >= '3.14'",
@@ -713,7 +713,7 @@ wheels = [
 
 [[package]]
 name = "cremalink-ha"
-version = "2.0.2"
+version = "2.1.0.dev0"
 source = { virtual = "." }
 dependencies = [
     { name = "cremalink-lodzen" },
@@ -729,7 +729,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cremalink-lodzen", specifier = "==2.0.1" },
+    { name = "cremalink-lodzen", specifier = "==2.1.0.dev0" },
     { name = "homeassistant", specifier = ">=2026.2.3" },
 ]
 
@@ -742,7 +742,7 @@ docs = [
 
 [[package]]
 name = "cremalink-lodzen"
-version = "2.0.1"
+version = "2.1.0.dev0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -751,9 +751,9 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/40/bb/6b236ca34bddffe36077f903996f631d0edc60393ef3547de6e18d02cb2f/cremalink_lodzen-2.0.1.tar.gz", hash = "sha256:c2754795c100cdbdbcb3bb175ad9b2ca385c380758fddf787168412c688d93e2", size = 729114, upload-time = "2027-01-01T14:54:26.712Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/78/5b/e4f875f84649e3262821f7e19330854cd17cd8ea7ef45254433d0221c1d9/cremalink_lodzen-2.1.0.dev0.tar.gz", hash = "sha256:79887591c5c25baf6b2ffcaf79c803ce517f511e646df4a75c28154e5998ec6f", size = 735452, upload-time = "2027-01-01T16:08:04.652Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ee/12/1fb92c90aff8f37de68af2cddefddbe65b871257c69b4a601892c6fa20e7/cremalink_lodzen-2.0.1-py3-none-any.whl", hash = "sha256:4b62cef043f9500a82001c1ea9284d4b4c2488832af3f729fbcaeaba205adb36", size = 181960, upload-time = "2027-01-01T14:54:25.481Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/49/4edb84aca456d93067db72547cc3c5dba6b38f4d02b34bd4c3fa41f8b9cb/cremalink_lodzen-2.1.0.dev0-py3-none-any.whl", hash = "sha256:79c06259bdf743c9e0143721ea3bee7aaf44048a3cdda3dc1a6cd15dc0a58f30", size = 185020, upload-time = "2027-01-01T16:08:03.124Z" },
 ]
 
 [[package]]
@@ -2319,7 +2319,7 @@ name = "sqlalchemy"
 version = "2.0.41"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "greenlet", marker = "python_full_version < '3.14' and (platform_machine == 'AMD64' or platform_machine == 'WIN32' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'ppc64le' or platform_machine == 'win32' or platform_machine == 'x86_64')" },
+    { name = "greenlet", marker = "(python_full_version < '3.14' and platform_machine == 'AMD64') or (python_full_version < '3.14' and platform_machine == 'WIN32') or (python_full_version < '3.14' and platform_machine == 'aarch64') or (python_full_version < '3.14' and platform_machine == 'amd64') or (python_full_version < '3.14' and platform_machine == 'ppc64le') or (python_full_version < '3.14' and platform_machine == 'win32') or (python_full_version < '3.14' and platform_machine == 'x86_64')" },
     { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/63/66/45b165c595ec89aa7dcc2c1cd222ab269bc753f1fc7a1e68f8481bd957bf/sqlalchemy-2.0.41.tar.gz", hash = "sha256:edba70118c4be3c2b1f90754d308d0b79c6fe2c0fdc52d8ddf603916f83f4db9", size = 9689424, upload-time = "2025-05-14T17:10:32.339Z" }
