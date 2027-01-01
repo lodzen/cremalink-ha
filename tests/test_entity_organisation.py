@@ -10,6 +10,7 @@ from cremalink.domain.device import RecipeParams
 from cremalink.ecam.monitor_bits import ALARM_BITS, SWITCH_BITS
 from cremalink.ecam.profiles import ProfileSlot
 from cremalink.ecam.settings import SETTING_OPTION_MAPS
+from cremalink.parsing.monitor.profile import MonitorProfile
 from custom_components.cremalink_ha import binary_sensor as bs_mod
 from custom_components.cremalink_ha import button as button_mod
 from custom_components.cremalink_ha import select as select_mod
@@ -176,6 +177,40 @@ class TestBrewButtons:
             with pytest.raises(HomeAssistantError):
                 await _by_uid(entities, "entry1_cmd_espresso").async_press()
         assert calls == []
+
+
+class TestDrinkPhaseSensor:
+    async def test_created_from_the_model_table_and_follows_the_monitor(self, hass):
+        profile = MonitorProfile.from_dict(
+            {
+                "drink_phases": {
+                    "7": {"4": "grinding", "11": "dispensing", "13": "finished"}
+                }
+            }
+        )
+        coordinator, entities = await _setup(
+            hass,
+            sensor_mod,
+            FakeMonitorData(status_name="ready", drink_phase="grinding"),
+            monitor_profile=profile,
+        )
+
+        sensor = _by_uid(entities, "entry1_drink_phase")
+        assert sensor.native_value == "grinding"
+        assert sensor._attr_options == ["dispensing", "finished", "grinding"]
+        assert sensor.entity_category is None
+
+        coordinator.data = FakeMonitorData(
+            status_name="ready", drink_phase="dispensing"
+        )
+        assert sensor.native_value == "dispensing"
+
+    async def test_not_created_for_a_model_without_a_phase_table(self, hass):
+        _, entities = await _setup(
+            hass, sensor_mod, FakeMonitorData(status_name="ready")
+        )
+
+        assert "entry1_drink_phase" not in {e.unique_id for e in entities}
 
 
 class TestEntityCategories:

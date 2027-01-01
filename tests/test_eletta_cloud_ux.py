@@ -53,6 +53,25 @@ class TestMonitorBitPolicy:
         )
         assert "entry1_switch_choco_tank_present" in {e.unique_id for e in entities}
 
+    async def test_model_specific_switch_bits_are_created(self, hass):
+        device = make_device(
+            monitor_bits={
+                "switch_names": {
+                    "9": "milk_carafe_hot_clean",
+                    "11": "milk_carafe_cold_present",
+                    "15": "milk_carafe_cold_clean",
+                }
+            }
+        )
+        _, entities = await setup_entities(
+            hass, make_entry(), device, binary_sensor_mod, monitor=_standby()
+        )
+        ids = {e.unique_id for e in entities}
+        assert "entry1_switch_milk_carafe_hot_clean" in ids
+        assert "entry1_switch_milk_carafe_cold_present" in ids
+        assert "entry1_switch_milk_carafe_cold_clean" in ids
+        assert "entry1_switch_choco_tank_present" not in ids
+
 
 class TestPowerSwitchPendingState:
     async def _switch(self, hass):

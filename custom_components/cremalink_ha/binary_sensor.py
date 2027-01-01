@@ -1,6 +1,6 @@
 """Binary sensor platform for the Cremalink integration."""
 
-from cremalink.ecam.monitor_bits import ALARM_BITS, SWITCH_BITS
+from cremalink.ecam.monitor_bits import ALARM_BITS
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     BinarySensorEntity,
@@ -62,7 +62,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     policy = getattr(coordinator.device, "monitor_bits", None) or {}
     excluded = set(policy.get("exclude") or ())
     disabled = set(policy.get("disabled_by_default") or ())
-    for bit in SWITCH_BITS.values():
+    for bit in coordinator.device.switch_bits.values():
         if bit.key in excluded:
             continue
         entities.append(

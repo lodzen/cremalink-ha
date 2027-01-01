@@ -11,6 +11,7 @@ from cremalink.ecam.statistics import (
     STAT_LABELS,
     candidate_datapoint,
 )
+from cremalink.parsing.monitor.profile import MonitorProfile
 from custom_components.cremalink_ha import binary_sensor as bs_mod
 from custom_components.cremalink_ha import button as button_mod
 from custom_components.cremalink_ha import select as select_mod
@@ -70,8 +71,25 @@ async def _device_configurations(hass):
         for names in CLOUD_COUNTER_CANDIDATES.values()
         for name in names
     ]
+    drink_phase_profile = MonitorProfile.from_dict(
+        {
+            "drink_phases": {
+                "7": {
+                    "4": "grinding",
+                    "6": "preparing",
+                    "11": "dispensing",
+                    "13": "finished",
+                }
+            }
+        }
+    )
     return [
-        await _setup(hass, sensor_mod, entry_id="native_sensor"),
+        await _setup(
+            hass,
+            sensor_mod,
+            entry_id="native_sensor",
+            monitor_profile=drink_phase_profile,
+        ),
         await _setup(
             hass,
             sensor_mod,
@@ -80,7 +98,18 @@ async def _device_configurations(hass):
             statistics_datapoints=all_cloud_datapoints,
             entry_id="cloud_sensor",
         ),
-        await _setup(hass, bs_mod, entry_id="bs"),
+        await _setup(
+            hass,
+            bs_mod,
+            entry_id="bs",
+            monitor_bits={
+                "switch_names": {
+                    "9": "milk_carafe_hot_clean",
+                    "11": "milk_carafe_cold_present",
+                    "15": "milk_carafe_cold_clean",
+                }
+            },
+        ),
         await _setup(hass, select_mod, entry_id="sel"),
         await _setup(hass, button_mod, entry_id="btn"),
         await _setup(hass, switch_mod, entry_id="sw"),

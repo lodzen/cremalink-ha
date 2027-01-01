@@ -178,6 +178,9 @@
       "switch_water_level_low": { "name": "Wasserstand niedrig" },
       "switch_coffee_jug_present": { "name": "Kaffeekanne eingesetzt" },
       "switch_milk_carafe_present": { "name": "Milchkaraffe eingesetzt" },
+      "switch_milk_carafe_hot_clean": { "name": "Milchkaraffe (heiß) in Reinigungsposition" },
+      "switch_milk_carafe_cold_present": { "name": "Milchkaraffe (kalt) eingesetzt" },
+      "switch_milk_carafe_cold_clean": { "name": "Milchkaraffe (kalt) in Reinigungsposition" },
       "switch_choco_tank_present": { "name": "Schokoladenbehälter eingesetzt" },
       "switch_clean_knob": { "name": "Reinigungsknopf (Schalter)" },
       "switch_door_opened": { "name": "Tür geöffnet" },
@@ -260,6 +263,20 @@
       "stat_aborted_beverages": { "name": "Abgebrochene Getränke" },
       "stat_iced_beverages": { "name": "Eisgetränke" },
       "stat_cold_brew_beverages": { "name": "Cold-Brew-Getränke" },
+      "cremalink_drink_phase": {
+        "name": "Getränkephase",
+        "state": {
+          "grinding": "Mahlvorgang",
+          "heating_water": "Wasser wird erhitzt",
+          "pre_infusion": "Vorbrühphase",
+          "preparing": "Vorbereitung",
+          "dispensing": "Ausgabe",
+          "dispensing_milk": "Milchausgabe",
+          "hot_water": "Heißwasser",
+          "steam": "Dampf",
+          "finished": "Fertig"
+        }
+      },
       "cremalink_status_name": {
         "name": "Status",
         "state": {

@@ -113,6 +113,25 @@ async def async_setup_entry(hass, entry, async_add_entities):
                 options=sorted(set(enums.get(enum_key, {}).values())) or None,
             )
         )
+    drink_phases = (
+        getattr(getattr(device, "monitor_profile", None), "drink_phases", {}) or {}
+    )
+    phase_options = sorted(
+        {phase for actions in drink_phases.values() for phase in actions.values()}
+    )
+    if phase_options:
+        # Models without verified step semantics must not get a permanently
+        # unknown entity.
+        entities.append(
+            CremalinkSensor(
+                coordinator,
+                entry,
+                "drink_phase",
+                "mdi:coffee-outline",
+                None,
+                options=phase_options,
+            )
+        )
     if session is not None:
         entities.append(CremalinkRecipeKindSensor(coordinator, entry, session))
 

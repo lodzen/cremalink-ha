@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 from pytest_homeassistant.common import MockConfigEntry, MockEntityPlatform
 
+from cremalink.ecam.monitor_bits import switch_bits as model_switch_bits
 from cremalink.ecam.params import is_bean_beverage
 from cremalink.ecam.settings import SETTING_OPTION_MAPS
 from cremalink.ecam.statistics import interpret
@@ -47,10 +48,14 @@ def _default_setting_options(key):
 
 def make_device(**overrides):
     """A duck-typed Device good enough for the entity layer."""
+    monitor_bits = overrides.get("monitor_bits", {})
     device = SimpleNamespace(
         statistics_source=overrides.get("statistics_source", "native"),
         statistics_datapoints=overrides.get("statistics_datapoints"),
-        monitor_bits=overrides.get("monitor_bits", {}),
+        monitor_bits=monitor_bits,
+        switch_bits=overrides.get(
+            "switch_bits", model_switch_bits(monitor_bits.get("switch_names"))
+        ),
         capabilities=overrides.get("capabilities", {}),
         monitor_profile=overrides.get(
             "monitor_profile",

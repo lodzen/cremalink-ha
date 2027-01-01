@@ -294,6 +294,9 @@
       "switch_water_level_low": { "name": "Water Level Low" },
       "switch_coffee_jug_present": { "name": "Coffee Jug Present" },
       "switch_milk_carafe_present": { "name": "Milk Carafe Present" },
+      "switch_milk_carafe_hot_clean": { "name": "Hot Milk Carafe Clean Position" },
+      "switch_milk_carafe_cold_present": { "name": "Cold Milk Carafe Present" },
+      "switch_milk_carafe_cold_clean": { "name": "Cold Milk Carafe Clean Position" },
       "switch_choco_tank_present": { "name": "Chocolate Tank Present" },
       "switch_clean_knob": { "name": "Clean Knob (switch)" },
       "switch_door_opened": { "name": "Door Opened" },
@@ -376,6 +379,20 @@
       "stat_aborted_beverages": { "name": "Aborted Beverages" },
       "stat_iced_beverages": { "name": "Iced Beverages" },
       "stat_cold_brew_beverages": { "name": "Cold Brew Beverages" },
+      "cremalink_drink_phase": {
+        "name": "Drink phase",
+        "state": {
+          "grinding": "Grinding",
+          "heating_water": "Heating water",
+          "pre_infusion": "Pre-infusion",
+          "preparing": "Preparing",
+          "dispensing": "Dispensing",
+          "dispensing_milk": "Dispensing milk",
+          "hot_water": "Hot water",
+          "steam": "Steam",
+          "finished": "Finished"
+        }
+      },
       "cremalink_status_name": {
         "name": "Status",
         "state": {

@@ -67,6 +67,15 @@ This integration connects your Home Assistant instance to the **Cremalink** ecos
 Beyond the monitor sensors, binary sensors, and the power switch, the
 integration exposes:
 
+- **Drink phase sensor** (models with verified monitor-step semantics):
+  reports what the machine is doing while it makes a drink, for example
+  `grinding`, `preparing`, `dispensing`, or `finished`. The step meanings come
+  from the machine model's device map. Models without verified semantics do
+  not get this sensor.
+- **Model-specific monitor binary sensors**: switch-bit entities use the
+  machine model's own bit names. On the Eletta Explore this distinguishes the
+  hot and cold milk carafes and their clean positions instead of showing the
+  generic bit names.
 - **Statistics sensors** (local connections only): native `0xA2` usage
   counters — total beverages, per-drink counts, descales, milk cleans,
   filter changes, and total water (litres). Fetched on a slow ~5-minute
