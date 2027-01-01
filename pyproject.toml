@@ -1,11 +1,11 @@
 [project]
 name = "cremalink-ha"
-version = "2.0.1"
+version = "2.0.2"
 description = "Cremalink integration for Home Assistant"
 requires-python = ">=3.13.2"
 dependencies = [
     "homeassistant>=2026.2.3",
-    "cremalink-lodzen==2.0.0"
+    "cremalink-lodzen==2.0.1"
 ]
 
 [dependency-groups]
